@@ -1,0 +1,591 @@
+import 'package:flutter/material.dart';
+import '../models/safeplate_models.dart';
+import '../state/safeplate_state.dart';
+import '../theme/safeplate_theme.dart';
+import '../widgets/safeplate_widgets.dart';
+import 'food_safety_result_screen.dart';
+import 'safe_market_list_screen.dart';
+import 'whats_in_my_kitchen_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, required this.state});
+
+  final SafePlateState state;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _dishController = TextEditingController();
+  final _sideController = TextEditingController();
+  final _detailsController = TextEditingController();
+
+  @override
+  void dispose() {
+    _dishController.dispose();
+    _sideController.dispose();
+    _detailsController.dispose();
+    super.dispose();
+  }
+
+  void _checkFood({String? presetDish, String? presetSide}) {
+    final guide = widget.state.analyzeFood(
+      dishName: presetDish ?? _dishController.text,
+      sideDish: presetSide ?? _sideController.text,
+      details: _detailsController.text,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FoodSafetyResultScreen(
+          state: widget.state,
+          initialGuide: guide,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.state,
+      builder: (context, _) {
+        final glasses = widget.state.hydrationGlasses;
+        final target = widget.state.hydrationTarget;
+        final ml = glasses * 250;
+        final progress = (glasses / target).clamp(0.0, 1.0);
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageMargin,
+              AppSpacing.gutterLg,
+              AppSpacing.pageMargin,
+              AppSpacing.section,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Top Bar
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryTint,
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                          ),
+                          child: const Icon(
+                            Icons.eco,
+                            color: AppColors.emeraldText,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.gutterSm),
+                        Text(
+                          'SafePlate',
+                          style: AppTypography.headlineMd(),
+                        ),
+                      ],
+                    ),
+                    Flexible(
+                      child: Material(
+                        color: AppColors.surface,
+                        shape: const StadiumBorder(
+                          side: BorderSide(color: AppColors.outline),
+                        ),
+                        child: InkWell(
+                          onTap: () => widget.state.setTabIndex(3),
+                          customBorder: const StadiumBorder(),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.gutterMd,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    widget.state.profileSummaryPill,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelSm(),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.gutterXs),
+                                const Icon(
+                                  Icons.edit_outlined,
+                                  size: 14,
+                                  color: AppColors.emeraldText,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+
+                // Location Sub-header
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: AppColors.emeraldText,
+                    ),
+                    const SizedBox(width: AppSpacing.gutterXs),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Local ingredients set to: ',
+                          style: AppTypography.bodySm(),
+                          children: [
+                            TextSpan(
+                              text: widget.state.shortLocation,
+                              style: AppTypography.bodySm(
+                                color: AppColors.onSurface,
+                              ).copyWith(fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Hero Input Card
+                SafePlateCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'What do you want to eat?',
+                        style: AppTypography.titleLg(),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      Text('Dish Name', style: AppTypography.labelMd()),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      TextField(
+                        controller: _dishController,
+                        style: AppTypography.bodyMd(),
+                        decoration: safePlateInputDecoration(
+                          hintText: 'e.g., Spicy Fried Chicken',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                      Text(
+                        'Side Dish / Drink (Optional)',
+                        style: AppTypography.labelMd(),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      TextField(
+                        controller: _sideController,
+                        style: AppTypography.bodyMd(),
+                        decoration: safePlateInputDecoration(
+                          hintText:
+                              'e.g., Iced Coffee, Steamed Rice, Calamansi Dip',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                      TextField(
+                        controller: _detailsController,
+                        maxLines: 2,
+                        style: AppTypography.bodyMd(),
+                        decoration: safePlateInputDecoration(
+                          hintText:
+                              'Extra details (e.g., extra spicy, deep-fried, no veggies)...',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      Text(
+                        'Portion Size',
+                        style: AppTypography.labelMd(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      Wrap(
+                        spacing: AppSpacing.gutterSm,
+                        runSpacing: AppSpacing.gutterSm,
+                        children: PortionSize.values
+                            .map(
+                              (portion) => SafePlateFilterChip(
+                                label: portion.label,
+                                compact: true,
+                                selected:
+                                    widget.state.selectedPortion == portion,
+                                onTap: () => widget.state.setPortion(portion),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      SafePlatePrimaryButton(
+                        label: "Check Dos, Don'ts & Calories",
+                        icon: Icons.verified_user_outlined,
+                        onPressed: () => _checkFood(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Multi-Condition Active Banner
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.gutterMd,
+                    vertical: AppSpacing.gutterSm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: BorderRadius.circular(AppRadii.full),
+                    border: Border.all(
+                      color: AppColors.freshEmerald.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.filter_alt_outlined,
+                        size: 18,
+                        color: AppColors.onPrimaryTint,
+                      ),
+                      const SizedBox(width: AppSpacing.gutterSm),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'Conflict Filter Active: ',
+                            style: AppTypography.bodySm(
+                              color: AppColors.onPrimaryTint,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                            children: [
+                              TextSpan(
+                                text: widget.state.conflictBannerText,
+                                style: AppTypography.bodySm(
+                                  color: AppColors.onPrimaryTint,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Daily Hydration Card
+                SafePlateCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Daily Hydration (UTI & Kidney Support)',
+                              style: AppTypography.titleMd(),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.gutterSm),
+                          Text(
+                            '$glasses / $target glasses (${_formatNumber(ml)} ml)',
+                            style: AppTypography.labelMd(
+                              color: AppColors.emeraldText,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadii.full),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 10,
+                          backgroundColor: AppColors.surfaceVariant,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.freshEmerald,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      Wrap(
+                        spacing: AppSpacing.gutterSm,
+                        runSpacing: AppSpacing.gutterSm,
+                        children: [
+                          SafePlateActionChip(
+                            label: '+1 Water',
+                            icon: Icons.water_drop_outlined,
+                            onTap: () => widget.state.addHydration(1),
+                          ),
+                          SafePlateActionChip(
+                            label: '+1 Buko Juice',
+                            icon: Icons.local_drink_outlined,
+                            onTap: () => widget.state.addHydration(1),
+                          ),
+                          SafePlateActionChip(
+                            label: 'Log Coffee/Soda',
+                            icon: Icons.warning_amber_rounded,
+                            warningStyle: true,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text(
+                                    'Logged trigger drink — pair with 1 extra glass of plain water.',
+                                  ),
+                                  backgroundColor: AppColors.onWarningTint,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Quick Ideas Section
+                Text(
+                  'Need safe meal ideas?',
+                  style: AppTypography.titleMd(),
+                ),
+                const SizedBox(height: AppSpacing.gutterMd),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: AppSpacing.gutterMd,
+                  crossAxisSpacing: AppSpacing.gutterMd,
+                  childAspectRatio: 1.25,
+                  children: [
+                    _QuickIdeaTile(
+                      icon: Icons.wb_sunny_outlined,
+                      title: 'Safe Breakfast',
+                      subtitle: 'Oats, eggs, bananas',
+                      onTap: () => _checkFood(
+                        presetDish: 'Rolled Oats & Boiled Egg',
+                        presetSide: 'Ripe Lakatan Banana',
+                      ),
+                    ),
+                    _QuickIdeaTile(
+                      icon: Icons.lunch_dining_outlined,
+                      title: 'Light Lunch',
+                      subtitle: 'Grilled fish & rice',
+                      onTap: () => _checkFood(
+                        presetDish: 'Grilled Bangus Fillet',
+                        presetSide: 'Steamed White Rice',
+                      ),
+                    ),
+                    _QuickIdeaTile(
+                      icon: Icons.dinner_dining_outlined,
+                      title: 'Gentle Dinner',
+                      subtitle: 'Steamed chicken',
+                      onTap: () => _checkFood(
+                        presetDish: 'Steamed Garlic Chicken Breast',
+                        presetSide: 'Plain Steamed Rice',
+                      ),
+                    ),
+                    _QuickIdeaTile(
+                      icon: Icons.bakery_dining_outlined,
+                      title: 'Soothing Snacks',
+                      subtitle: 'Crackers & buko',
+                      onTap: () => _checkFood(
+                        presetDish: 'Plain Crackers',
+                        presetSide: 'Fresh Buko Water',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Kitchen & Market Quick Tools
+                Text(
+                  'Local Kitchen & Market Tools',
+                  style: AppTypography.titleMd(),
+                ),
+                const SizedBox(height: AppSpacing.gutterMd),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SafePlateCard(
+                        padding: const EdgeInsets.all(AppSpacing.gutterLg),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => WhatsInMyKitchenScreen(
+                                state: widget.state,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.md),
+                              ),
+                              child: const Icon(
+                                Icons.kitchen_outlined,
+                                color: AppColors.onPrimaryTint,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.gutterSm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'My Kitchen',
+                                    style: AppTypography.labelLg(),
+                                  ),
+                                  Text(
+                                    'Use pantry items',
+                                    style: AppTypography.bodySm(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.gutterMd),
+                    Expanded(
+                      child: SafePlateCard(
+                        padding: const EdgeInsets.all(AppSpacing.gutterLg),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => SafeMarketListScreen(
+                                state: widget.state,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryTint,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.md),
+                              ),
+                              child: const Icon(
+                                Icons.shopping_basket_outlined,
+                                color: AppColors.onPrimaryTint,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.gutterSm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Market List',
+                                    style: AppTypography.labelLg(),
+                                  ),
+                                  Text(
+                                    'Offline checklist',
+                                    style: AppTypography.bodySm(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _formatNumber(int value) {
+    final s = value.toString();
+    if (s.length <= 3) return s;
+    return '${s.substring(0, s.length - 3)},${s.substring(s.length - 3)}';
+  }
+}
+
+class _QuickIdeaTile extends StatelessWidget {
+  const _QuickIdeaTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafePlateCard(
+      padding: const EdgeInsets.all(AppSpacing.gutterLg),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primaryTint,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: AppColors.onPrimaryTint,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTypography.titleMd(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: AppTypography.bodySm(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
