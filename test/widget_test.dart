@@ -7,7 +7,11 @@ void main() {
   testWidgets('SafePlate setup flows into Home and Food Safety Result', (
     WidgetTester tester,
   ) async {
-    final state = SafePlateState();
+    bool mockOnline = false;
+    final state = SafePlateState(
+      connectivityProbe: () async => mockOnline,
+      initialConnectivity: ConnectivityStatus.offline,
+    );
     await tester.pumpWidget(SafePlateApp(initialState: state));
     await tester.pumpAndSettle();
 
@@ -58,9 +62,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile & Settings'), findsOneWidget);
     expect(find.text('Gemini API Configuration'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+
+    // Switch mock connectivity to online and re-test
+    mockOnline = true;
+    await tester.ensureVisible(find.text('Test Key'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test Key'));
+    await tester.pumpAndSettle();
+    expect(find.text('Online'), findsOneWidget);
 
     // Slide to delete an active condition (no checkbox)
     expect(find.text('Acidic / GERD'), findsOneWidget);
+    await tester.ensureVisible(find.text('Acidic / GERD'));
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Acidic / GERD'), const Offset(-400, 0));
     await tester.pumpAndSettle();
     expect(find.text('Acidic / GERD'), findsNothing);

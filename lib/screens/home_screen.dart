@@ -161,6 +161,54 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: AppSpacing.gutterLg),
 
+                if (widget.state.isOffline) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.gutterMd,
+                      vertical: AppSpacing.gutterSm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warningTint,
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_outlined,
+                          size: 18,
+                          color: AppColors.onWarningTint,
+                        ),
+                        const SizedBox(width: AppSpacing.gutterSm),
+                        Expanded(
+                          child: Text(
+                            'Offline Mode — Using local food rules & saved guides',
+                            style: AppTypography.bodySm(
+                              color: AppColors.onWarningTint,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: widget.state.checkConnectivity,
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.gutterSm,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Retry',
+                            style: AppTypography.labelSm(
+                              color: AppColors.onWarningTint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.gutterLg),
+                ],
+
                 // Hero Input Card
                 SafePlateCard(
                   child: Column(

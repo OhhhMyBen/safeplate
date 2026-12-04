@@ -92,10 +92,16 @@ class ConditionCareGuideScreen extends StatelessWidget {
                     SafePlateCircleIconButton(
                       icon: Icons.refresh,
                       tooltip: 'Refresh condition guide',
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Offline care guide is up to date.'),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final online = await state.checkConnectivity();
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              online
+                                  ? 'Online — care guide synced & ready offline.'
+                                  : 'Offline mode — using saved local care guide.',
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -154,7 +160,9 @@ class ConditionCareGuideScreen extends StatelessWidget {
                         const SizedBox(width: AppSpacing.gutterXs),
                         Flexible(
                           child: Text(
-                            'Saved Offline • Ready anytime without internet',
+                            state.isOffline
+                                ? 'Offline Mode • Using saved local guide'
+                                : 'Saved Offline • Ready anytime without internet',
                             style: AppTypography.labelSm(
                               color: AppColors.onPrimaryTint,
                             ),

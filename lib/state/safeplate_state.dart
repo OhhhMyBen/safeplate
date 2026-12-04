@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
 import '../models/safeplate_models.dart';
+import '../services/connectivity_probe.dart';
+
+enum ConnectivityStatus { checking, online, offline }
 
 class SafePlateState extends ChangeNotifier {
+  SafePlateState({
+    Future<bool> Function()? connectivityProbe,
+    ConnectivityStatus initialConnectivity = ConnectivityStatus.checking,
+  })  : _connectivityProbe = connectivityProbe ?? (() => probeInternetConnection()),
+        _connectivityStatus = initialConnectivity;
+
+  final Future<bool> Function() _connectivityProbe;
+  ConnectivityStatus _connectivityStatus;
+  bool _isCheckingConnectivity = false;
+
   // Onboarding & Navigation
   bool _hasCompletedSetup = false;
   int _selectedTabIndex = 0;
@@ -395,6 +408,10 @@ class SafePlateState extends ChangeNotifier {
   ];
 
   // Getters
+  ConnectivityStatus get connectivityStatus => _connectivityStatus;
+  bool get isOnline => _connectivityStatus == ConnectivityStatus.online;
+  bool get isOffline => _connectivityStatus == ConnectivityStatus.offline;
+  bool get isCheckingConnectivity => _isCheckingConnectivity;
   bool get hasCompletedSetup => _hasCompletedSetup;
   int get selectedTabIndex => _selectedTabIndex;
   int get age => _age;
@@ -448,6 +465,28 @@ class SafePlateState extends ChangeNotifier {
   }
 
   // Actions
+  Future<bool> checkConnectivity() async {
+    if (_isCheckingConnectivity) {
+      return isOnline;
+    }
+    _isCheckingConnectivity = true;
+    _connectivityStatus = ConnectivityStatus.checking;
+    notifyListeners();
+
+    bool reachable = false;
+    try {
+      reachable = await _connectivityProbe();
+    } catch (_) {
+      reachable = false;
+    } finally {
+      _isCheckingConnectivity = false;
+      _connectivityStatus =
+          reachable ? ConnectivityStatus.online : ConnectivityStatus.offline;
+      notifyListeners();
+    }
+    return reachable;
+  }
+
   void completeSetup() {
     _hasCompletedSetup = true;
     notifyListeners();

@@ -24,6 +24,9 @@ class _SafePlateAppState extends State<SafePlateApp> {
   void initState() {
     super.initState();
     _state = widget.initialState ?? SafePlateState();
+    if (widget.initialState == null) {
+      _state.checkConnectivity();
+    }
   }
 
   @override

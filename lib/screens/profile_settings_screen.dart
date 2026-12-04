@@ -298,37 +298,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                               style: AppTypography.titleMd(),
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.gutterSm,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryTint,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.full,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.freshEmerald,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.gutterXs),
-                                Text(
-                                  'Connected',
-                                  style: AppTypography.labelSm(
-                                    color: AppColors.onPrimaryTint,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _ConnectivityStatusPill(
+                            status: widget.state.connectivityStatus,
+                            onTap: widget.state.checkConnectivity,
                           ),
                         ],
                       ),
@@ -350,18 +322,36 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           ),
                           const SizedBox(width: AppSpacing.gutterSm),
                           SafePlateSecondaryButton(
-                            label: 'Test Key',
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Gemini API key format verified locally.',
-                                  ),
-                                  backgroundColor: AppColors.onPrimaryTint,
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
+                            label: widget.state.isCheckingConnectivity
+                                ? 'Checking...'
+                                : 'Test Key',
+                            onPressed: widget.state.isCheckingConnectivity
+                                ? null
+                                : () async {
+                                    final messenger =
+                                        ScaffoldMessenger.of(context);
+                                    final online = await widget.state
+                                        .checkConnectivity();
+                                    final hasKey = widget.state.apiKey
+                                        .startsWith('AIza');
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          !hasKey
+                                              ? 'Key format looks invalid. Check Google AI Studio.'
+                                              : (online
+                                                  ? 'Online & Gemini API key format verified.'
+                                                  : 'Device is offline — key saved locally for when you reconnect.'),
+                                        ),
+                                        backgroundColor: !hasKey
+                                            ? AppColors.onDangerTint
+                                            : (online
+                                                ? AppColors.onPrimaryTint
+                                                : AppColors.onWarningTint),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
                           ),
                         ],
                       ),
@@ -485,6 +475,69 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ConnectivityStatusPill extends StatelessWidget {
+  const _ConnectivityStatusPill({
+    required this.status,
+    required this.onTap,
+  });
+
+  final ConnectivityStatus status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg;
+    final Color fg;
+    final Color dot;
+    final String label;
+
+    switch (status) {
+      case ConnectivityStatus.online:
+        bg = AppColors.primaryTint;
+        fg = AppColors.onPrimaryTint;
+        dot = AppColors.freshEmerald;
+        label = 'Online';
+      case ConnectivityStatus.offline:
+        bg = AppColors.warningTint;
+        fg = AppColors.onWarningTint;
+        dot = AppColors.warning;
+        label = 'Offline';
+      case ConnectivityStatus.checking:
+        bg = AppColors.surfaceVariant;
+        fg = AppColors.onSurfaceVariant;
+        dot = AppColors.textSecondary;
+        label = 'Checking...';
+    }
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(AppRadii.full),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.full),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutterSm,
+            vertical: 3,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: AppSpacing.gutterXs),
+              Text(label, style: AppTypography.labelSm(color: fg)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
