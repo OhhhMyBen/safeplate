@@ -53,6 +53,7 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
@@ -69,11 +70,14 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Top Header
-                Text('Saved Guides', style: AppTypography.headlineLg()),
+                Text(
+                  'Saved Guides',
+                  style: AppTypography.headlineLg(color: p.onBackground),
+                ),
                 const SizedBox(height: AppSpacing.gutterXs),
                 Text(
                   'Offline library — zero API calls needed',
-                  style: AppTypography.bodySm(),
+                  style: AppTypography.bodySm(color: p.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.gutterLg),
 
@@ -81,18 +85,19 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadii.md),
-                    boxShadow: AppShadows.card,
+                    boxShadow: p.cardShadow,
                   ),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (_) => setState(() {}),
-                    style: AppTypography.bodyMd(),
+                    style: AppTypography.bodyMd(color: p.onSurface),
                     decoration: safePlateInputDecoration(
+                      context,
                       hintText: 'Search checked foods...',
-                      fillColor: AppColors.surface,
-                      prefixIcon: const Icon(
+                      fillColor: p.surface,
+                      prefixIcon: Icon(
                         Icons.search,
-                        color: AppColors.textSecondary,
+                        color: p.textSecondary,
                         size: 20,
                       ),
                     ),
@@ -128,21 +133,21 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
                   SafePlateCard(
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.bookmarks_outlined,
                           size: 32,
-                          color: AppColors.textSecondary,
+                          color: p.textSecondary,
                         ),
                         const SizedBox(height: AppSpacing.gutterSm),
                         Text(
                           'No matching guides found',
-                          style: AppTypography.titleMd(),
+                          style: AppTypography.titleMd(color: p.onSurface),
                         ),
                         const SizedBox(height: AppSpacing.gutterXs),
                         Text(
                           'Check a dish on Home and save it offline to build your library.',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodySm(),
+                          style: AppTypography.bodySm(color: p.textSecondary),
                         ),
                       ],
                     ),
@@ -173,7 +178,9 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
                                 Expanded(
                                   child: Text(
                                     guide.dishTitle,
-                                    style: AppTypography.titleMd(),
+                                    style: AppTypography.titleMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.gutterSm),
@@ -192,7 +199,7 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.surfaceVariant,
+                                        color: p.surfaceVariant,
                                         borderRadius: BorderRadius.circular(
                                           AppRadii.full,
                                         ),
@@ -200,20 +207,24 @@ class _SavedGuidesScreenState extends State<SavedGuidesScreen> {
                                       child: Text(
                                         '${guide.caloriesKcal} kcal',
                                         style: AppTypography.labelSm(
-                                          color: AppColors.onSurfaceVariant,
+                                          color: p.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
                                     const SizedBox(width: AppSpacing.gutterSm),
                                     Text(
                                       guide.conditions.join(' • '),
-                                      style: AppTypography.bodySm(),
+                                      style: AppTypography.bodySm(
+                                        color: p.textSecondary,
+                                      ),
                                     ),
                                   ],
                                 ),
                                 Text(
                                   guide.dateLabel,
-                                  style: AppTypography.bodySm(),
+                                  style: AppTypography.bodySm(
+                                    color: p.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),

@@ -5,6 +5,7 @@ import '../theme/safeplate_theme.dart';
 import '../widgets/safeplate_widgets.dart';
 import 'food_safety_result_screen.dart';
 import 'safe_market_list_screen.dart';
+import 'safe_meal_ideas_screen.dart';
 import 'whats_in_my_kitchen_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,6 +30,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _openMealIdeas(String category) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SafeMealIdeasScreen(
+          state: widget.state,
+          category: category,
+        ),
+      ),
+    );
+  }
+
   void _checkFood({String? presetDish, String? presetSide}) {
     final guide = widget.state.analyzeFood(
       dishName: presetDish ?? _dishController.text,
@@ -47,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
@@ -76,27 +89,27 @@ class _HomeScreenState extends State<HomeScreen> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryTint,
+                            color: p.primaryTint,
                             borderRadius: BorderRadius.circular(AppRadii.sm),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.eco,
-                            color: AppColors.emeraldText,
+                            color: p.accentText,
                             size: 20,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.gutterSm),
                         Text(
                           'SafePlate',
-                          style: AppTypography.headlineMd(),
+                          style: AppTypography.headlineMd(color: p.onBackground),
                         ),
                       ],
                     ),
                     Flexible(
                       child: Material(
-                        color: AppColors.surface,
-                        shape: const StadiumBorder(
-                          side: BorderSide(color: AppColors.outline),
+                        color: p.surface,
+                        shape: StadiumBorder(
+                          side: BorderSide(color: p.outline),
                         ),
                         child: InkWell(
                           onTap: () => widget.state.setTabIndex(3),
@@ -113,14 +126,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Text(
                                     widget.state.profileSummaryPill,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSm(),
+                                    style: AppTypography.labelSm(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.gutterXs),
-                                const Icon(
+                                Icon(
                                   Icons.edit_outlined,
                                   size: 14,
-                                  color: AppColors.emeraldText,
+                                  color: p.accentText,
                                 ),
                               ],
                             ),
@@ -135,23 +150,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Location Sub-header
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 16,
-                      color: AppColors.emeraldText,
+                      color: p.accentText,
                     ),
                     const SizedBox(width: AppSpacing.gutterXs),
                     Expanded(
                       child: Text.rich(
                         TextSpan(
                           text: 'Local ingredients set to: ',
-                          style: AppTypography.bodySm(),
+                          style: AppTypography.bodySm(color: p.textSecondary),
                           children: [
                             TextSpan(
                               text: widget.state.shortLocation,
-                              style: AppTypography.bodySm(
-                                color: AppColors.onSurface,
-                              ).copyWith(fontWeight: FontWeight.w500),
+                              style: AppTypography.bodySm(color: p.onSurface)
+                                  .copyWith(fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),
@@ -168,22 +182,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       vertical: AppSpacing.gutterSm,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.warningTint,
+                      color: p.warningTint,
                       borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.cloud_off_outlined,
                           size: 18,
-                          color: AppColors.onWarningTint,
+                          color: p.onWarningTint,
                         ),
                         const SizedBox(width: AppSpacing.gutterSm),
                         Expanded(
                           child: Text(
                             'Offline Mode — Using local food rules & saved guides',
                             style: AppTypography.bodySm(
-                              color: AppColors.onWarningTint,
+                              color: p.onWarningTint,
                             ),
                           ),
                         ),
@@ -199,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text(
                             'Retry',
                             style: AppTypography.labelSm(
-                              color: AppColors.onWarningTint,
+                              color: p.onWarningTint,
                             ),
                           ),
                         ),
@@ -216,28 +230,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         'What do you want to eat?',
-                        style: AppTypography.titleLg(),
+                        style: AppTypography.titleLg(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
-                      Text('Dish Name', style: AppTypography.labelMd()),
+                      Text(
+                        'Dish Name',
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       TextField(
                         controller: _dishController,
-                        style: AppTypography.bodyMd(),
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         decoration: safePlateInputDecoration(
+                          context,
                           hintText: 'e.g., Spicy Fried Chicken',
                         ),
                       ),
                       const SizedBox(height: AppSpacing.gutterSm),
                       Text(
                         'Side Dish / Drink (Optional)',
-                        style: AppTypography.labelMd(),
+                        style: AppTypography.labelMd(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       TextField(
                         controller: _sideController,
-                        style: AppTypography.bodyMd(),
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         decoration: safePlateInputDecoration(
+                          context,
                           hintText:
                               'e.g., Iced Coffee, Steamed Rice, Calamansi Dip',
                         ),
@@ -246,8 +265,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       TextField(
                         controller: _detailsController,
                         maxLines: 2,
-                        style: AppTypography.bodyMd(),
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         decoration: safePlateInputDecoration(
+                          context,
                           hintText:
                               'Extra details (e.g., extra spicy, deep-fried, no veggies)...',
                         ),
@@ -255,9 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: AppSpacing.gutterMd),
                       Text(
                         'Portion Size',
-                        style: AppTypography.labelMd(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: AppTypography.labelMd(color: p.textSecondary),
                       ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       Wrap(
@@ -293,32 +311,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     vertical: AppSpacing.gutterSm,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryTint,
+                    color: p.primaryTint,
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     border: Border.all(
-                      color: AppColors.freshEmerald.withValues(alpha: 0.3),
+                      color: p.primary.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.filter_alt_outlined,
                         size: 18,
-                        color: AppColors.onPrimaryTint,
+                        color: p.onPrimaryTint,
                       ),
                       const SizedBox(width: AppSpacing.gutterSm),
                       Expanded(
                         child: Text.rich(
                           TextSpan(
                             text: 'Conflict Filter Active: ',
-                            style: AppTypography.bodySm(
-                              color: AppColors.onPrimaryTint,
-                            ).copyWith(fontWeight: FontWeight.w600),
+                            style: AppTypography.bodySm(color: p.onPrimaryTint)
+                                .copyWith(fontWeight: FontWeight.w600),
                             children: [
                               TextSpan(
                                 text: widget.state.conflictBannerText,
                                 style: AppTypography.bodySm(
-                                  color: AppColors.onPrimaryTint,
+                                  color: p.onPrimaryTint,
                                 ),
                               ),
                             ],
@@ -341,14 +358,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           Expanded(
                             child: Text(
                               'Daily Hydration (UTI & Kidney Support)',
-                              style: AppTypography.titleMd(),
+                              style: AppTypography.titleMd(color: p.onSurface),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.gutterSm),
-                          Text(
-                            '$glasses / $target glasses (${_formatNumber(ml)} ml)',
-                            style: AppTypography.labelMd(
-                              color: AppColors.emeraldText,
+                          Flexible(
+                            child: Text(
+                              '$glasses / $target glasses (${_formatNumber(ml)} ml)',
+                              textAlign: TextAlign.right,
+                              style: AppTypography.labelMd(color: p.accentText),
                             ),
                           ),
                         ],
@@ -359,10 +377,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 10,
-                          backgroundColor: AppColors.surfaceVariant,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.freshEmerald,
-                          ),
+                          backgroundColor: p.surfaceVariant,
+                          valueColor: AlwaysStoppedAnimation<Color>(p.primary),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
@@ -387,10 +403,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: const Text(
+                                  content: Text(
                                     'Logged trigger drink — pair with 1 extra glass of plain water.',
+                                    style: AppTypography.bodyMd(
+                                      color: p.onWarningTint,
+                                    ),
                                   ),
-                                  backgroundColor: AppColors.onWarningTint,
+                                  backgroundColor: p.warningTint,
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -406,7 +425,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Quick Ideas Section
                 Text(
                   'Need safe meal ideas?',
-                  style: AppTypography.titleMd(),
+                  style: AppTypography.titleMd(color: p.onBackground),
                 ),
                 const SizedBox(height: AppSpacing.gutterMd),
                 GridView.count(
@@ -415,43 +434,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: AppSpacing.gutterMd,
                   crossAxisSpacing: AppSpacing.gutterMd,
-                  childAspectRatio: 1.25,
+                  childAspectRatio: widget.state.textScale > 1.2 ? 0.95 : 1.25,
                   children: [
                     _QuickIdeaTile(
                       icon: Icons.wb_sunny_outlined,
                       title: 'Safe Breakfast',
                       subtitle: 'Oats, eggs, bananas',
-                      onTap: () => _checkFood(
-                        presetDish: 'Rolled Oats & Boiled Egg',
-                        presetSide: 'Ripe Lakatan Banana',
-                      ),
+                      onTap: () => _openMealIdeas('Safe Breakfast'),
                     ),
                     _QuickIdeaTile(
                       icon: Icons.lunch_dining_outlined,
                       title: 'Light Lunch',
                       subtitle: 'Grilled fish & rice',
-                      onTap: () => _checkFood(
-                        presetDish: 'Grilled Bangus Fillet',
-                        presetSide: 'Steamed White Rice',
-                      ),
+                      onTap: () => _openMealIdeas('Light Lunch'),
                     ),
                     _QuickIdeaTile(
                       icon: Icons.dinner_dining_outlined,
                       title: 'Gentle Dinner',
                       subtitle: 'Steamed chicken',
-                      onTap: () => _checkFood(
-                        presetDish: 'Steamed Garlic Chicken Breast',
-                        presetSide: 'Plain Steamed Rice',
-                      ),
+                      onTap: () => _openMealIdeas('Gentle Dinner'),
                     ),
                     _QuickIdeaTile(
                       icon: Icons.bakery_dining_outlined,
                       title: 'Soothing Snacks',
                       subtitle: 'Crackers & buko',
-                      onTap: () => _checkFood(
-                        presetDish: 'Plain Crackers',
-                        presetSide: 'Fresh Buko Water',
-                      ),
+                      onTap: () => _openMealIdeas('Soothing Snacks'),
                     ),
                   ],
                 ),
@@ -460,7 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Kitchen & Market Quick Tools
                 Text(
                   'Local Kitchen & Market Tools',
-                  style: AppTypography.titleMd(),
+                  style: AppTypography.titleMd(color: p.onBackground),
                 ),
                 const SizedBox(height: AppSpacing.gutterMd),
                 Row(
@@ -483,13 +490,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: AppColors.primaryTint,
+                                color: p.primaryTint,
                                 borderRadius:
                                     BorderRadius.circular(AppRadii.md),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.kitchen_outlined,
-                                color: AppColors.onPrimaryTint,
+                                color: p.onPrimaryTint,
                                 size: 20,
                               ),
                             ),
@@ -500,11 +507,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     'My Kitchen',
-                                    style: AppTypography.labelLg(),
+                                    style: AppTypography.labelLg(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   Text(
                                     'Use pantry items',
-                                    style: AppTypography.bodySm(),
+                                    style: AppTypography.bodySm(
+                                      color: p.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -532,13 +543,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: AppColors.primaryTint,
+                                color: p.primaryTint,
                                 borderRadius:
                                     BorderRadius.circular(AppRadii.md),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.shopping_basket_outlined,
-                                color: AppColors.onPrimaryTint,
+                                color: p.onPrimaryTint,
                                 size: 20,
                               ),
                             ),
@@ -549,11 +560,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Text(
                                     'Market List',
-                                    style: AppTypography.labelLg(),
+                                    style: AppTypography.labelLg(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   Text(
                                     'Offline checklist',
-                                    style: AppTypography.bodySm(),
+                                    style: AppTypography.bodySm(
+                                      color: p.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -594,6 +609,7 @@ class _QuickIdeaTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return SafePlateCard(
       padding: const EdgeInsets.all(AppSpacing.gutterLg),
       onTap: onTap,
@@ -605,13 +621,13 @@ class _QuickIdeaTile extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.primaryTint,
+              color: p.primaryTint,
               borderRadius: BorderRadius.circular(AppRadii.md),
             ),
             child: Icon(
               icon,
               size: 20,
-              color: AppColors.onPrimaryTint,
+              color: p.onPrimaryTint,
             ),
           ),
           Column(
@@ -619,14 +635,14 @@ class _QuickIdeaTile extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: AppTypography.titleMd(),
+                style: AppTypography.titleMd(color: p.onSurface),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: AppTypography.bodySm(),
+                style: AppTypography.bodySm(color: p.textSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

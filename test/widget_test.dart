@@ -2,11 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safeplate/main.dart';
 import 'package:safeplate/state/safeplate_state.dart';
+import 'package:safeplate/theme/safeplate_theme.dart';
 
 void main() {
   testWidgets('SafePlate setup flows into Home and Food Safety Result', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(480, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     bool mockOnline = false;
     final state = SafePlateState(
       connectivityProbe: () async => mockOnline,
@@ -27,22 +35,17 @@ void main() {
     expect(find.text('5 / 8 glasses (1,250 ml)'), findsOneWidget);
 
     // Tap +1 Water to increment hydration
-    await tester.ensureVisible(find.text('+1 Water'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('+1 Water'));
     await tester.pumpAndSettle();
     expect(find.text('6 / 8 glasses (1,500 ml)'), findsOneWidget);
 
     // Navigate to Food Safety Result
     final checkBtn = find.text("Check Dos, Don'ts & Calories");
-    await tester.ensureVisible(checkBtn);
-    await tester.pumpAndSettle();
     await tester.tap(checkBtn);
     await tester.pumpAndSettle();
 
     expect(find.text('Food Safety Result'), findsOneWidget);
     expect(find.text('The Dos (How to make it safer)'), findsOneWidget);
-    expect(find.text('Ingredients & How to Cook It'), findsOneWidget);
     expect(find.text('Ingredients'), findsOneWidget);
     expect(find.text('How to Cook It'), findsOneWidget);
     expect(find.text('Save Guide Offline'), findsOneWidget);
@@ -88,5 +91,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('UTI'), findsNothing);
     expect(find.text('Acidic / GERD'), findsOneWidget);
+
+    // Switch back to Settings and test all 5 themes
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    for (final mode in SafePlateThemeMode.values) {
+      await tester.ensureVisible(find.text(mode.label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(mode.label));
+      await tester.pumpAndSettle();
+      expect(state.themeMode, mode);
+    }
+
+    // Verify Text Size slider enlarges app text up to 150% without overflow
+    await tester.ensureVisible(find.text('Text Size (Near-Sighted)'));
+    await tester.pumpAndSettle();
+    state.setTextScale(1.5);
+    await tester.pumpAndSettle();
+    expect(find.text('150%'), findsOneWidget);
+
+    // Verify Safe Meal Ideas shows a selectable list first, then opens how to cook it
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Safe Breakfast'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Safe Breakfast'));
+    await tester.pumpAndSettle();
+    expect(find.text('Warm Rolled Oats'), findsOneWidget);
+    await tester.tap(find.text('Warm Rolled Oats'));
+    await tester.pumpAndSettle();
+    expect(find.text('How to Cook It'), findsOneWidget);
   });
 }

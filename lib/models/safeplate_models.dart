@@ -188,3 +188,19 @@ class KitchenRecipeResult {
   final List<String> steps;
   final List<String> missingItems;
 }
+
+class SafeMealIdeaItem {
+  const SafeMealIdeaItem({
+    required this.category,
+    required this.dishName,
+    required this.sideDish,
+    required this.caloriesLabel,
+    required this.description,
+  });
+
+  final String category;
+  final String dishName;
+  final String sideDish;
+  final String caloriesLabel;
+  final String description;
+}

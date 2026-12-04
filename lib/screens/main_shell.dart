@@ -13,12 +13,13 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
         final index = state.selectedTabIndex;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.background,
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
@@ -34,10 +35,10 @@ class MainShell extends StatelessWidget {
             ),
           ),
           bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
+            decoration: BoxDecoration(
+              color: p.surface,
               border: Border(
-                top: BorderSide(color: AppColors.outline),
+                top: BorderSide(color: p.outline),
               ),
             ),
             child: SafeArea(
@@ -45,9 +46,12 @@ class MainShell extends StatelessWidget {
               child: Center(
                 heightFactor: 1,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: SizedBox(
-                    height: 64,
+                  constraints: const BoxConstraints(
+                    maxWidth: 480,
+                    minHeight: 64,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
                         _NavTabItem(
@@ -108,11 +112,13 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.emeraldText : AppColors.textSecondary;
+    final p = context.palette;
+    final color = selected ? p.accentText : p.textSecondary;
     return Expanded(
       child: InkWell(
         onTap: onTap,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: 22, color: color),

@@ -36,22 +36,25 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   }
 
   Future<void> _showAddConditionDialog() async {
+    final p = context.palette;
     final controller = TextEditingController();
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: p.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         title: Text(
           'Add Health Condition',
-          style: AppTypography.titleLg(),
+          style: AppTypography.titleLg(color: p.onSurface),
         ),
         content: TextField(
           controller: controller,
           autofocus: true,
+          style: AppTypography.bodyMd(color: p.onSurface),
           decoration: safePlateInputDecoration(
+            context,
             hintText: 'e.g., Gout, Diabetes, Gastritis',
           ),
         ),
@@ -60,14 +63,14 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: AppTypography.labelLg(color: AppColors.textSecondary),
+              style: AppTypography.labelLg(color: p.textSecondary),
             ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, controller.text),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.freshEmerald,
-              foregroundColor: AppColors.onFreshEmerald,
+              backgroundColor: p.primary,
+              foregroundColor: p.onPrimary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadii.md),
@@ -95,12 +98,13 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
         final veggiePref = widget.state.veggiePreference;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -125,14 +129,14 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                   width: 56,
                                   height: 56,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primaryTint,
+                                    color: p.primaryTint,
                                     borderRadius:
                                         BorderRadius.circular(AppRadii.lg),
-                                    boxShadow: AppShadows.card,
+                                    boxShadow: p.cardShadow,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.eco,
-                                    color: AppColors.emeraldText,
+                                    color: p.accentText,
                                     size: 30,
                                   ),
                                 ),
@@ -140,7 +144,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                 Text(
                                   'Welcome to SafePlate',
                                   textAlign: TextAlign.center,
-                                  style: AppTypography.displayLgMobile(),
+                                  style: AppTypography.displayLgMobile(
+                                    color: p.onBackground,
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.gutterXs),
                                 ConstrainedBox(
@@ -150,7 +156,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                     "Personalized food Dos & Don'ts stored privately on your device.",
                                     textAlign: TextAlign.center,
                                     style: AppTypography.bodyMd(
-                                      color: AppColors.textSecondary,
+                                      color: p.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -165,27 +171,36 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                 children: [
                                   Text(
                                     'Health Profile',
-                                    style: AppTypography.titleMd(),
+                                    style: AppTypography.titleMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterLg),
                                   Text(
                                     'Your Age',
-                                    style: AppTypography.labelMd(),
+                                    style: AppTypography.labelMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   TextField(
                                     controller: _ageController,
                                     keyboardType: TextInputType.number,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onSurface,
+                                    ),
                                     decoration: safePlateInputDecoration(
+                                      context,
                                       hintText: '23',
-                                      fillColor: AppColors.surface,
+                                      fillColor: p.surface,
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterLg),
                                   Text(
                                     'Health Conditions',
-                                    style: AppTypography.labelMd(),
+                                    style: AppTypography.labelMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterSm),
                                   Wrap(
@@ -213,7 +228,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                     children: [
                                       Text(
                                         'Vegetable Preference',
-                                        style: AppTypography.labelMd(),
+                                        style: AppTypography.labelMd(
+                                          color: p.onSurface,
+                                        ),
                                       ),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
@@ -221,7 +238,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                           vertical: AppSpacing.gutterXs,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primaryTint,
+                                          color: p.primaryTint,
                                           borderRadius: BorderRadius.circular(
                                             AppRadii.full,
                                           ),
@@ -229,7 +246,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                         child: Text(
                                           veggiePref.shortLabel,
                                           style: AppTypography.labelSm(
-                                            color: AppColors.onPrimaryTint,
+                                            color: p.onPrimaryTint,
                                           ),
                                         ),
                                       ),
@@ -258,8 +275,8 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                               pref.shortLabel,
                                               style: AppTypography.labelSm(
                                                 color: pref == veggiePref
-                                                    ? AppColors.emeraldText
-                                                    : AppColors.textSecondary,
+                                                    ? p.accentText
+                                                    : p.textSecondary,
                                               ),
                                             ),
                                           ),
@@ -278,24 +295,31 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                 children: [
                                   Text(
                                     'Local Availability',
-                                    style: AppTypography.titleMd(),
+                                    style: AppTypography.titleMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
                                   Text(
                                     'Your City / Location',
-                                    style: AppTypography.labelMd(),
+                                    style: AppTypography.labelMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   TextField(
                                     controller: _locationController,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onSurface,
+                                    ),
                                     decoration: safePlateInputDecoration(
+                                      context,
                                       hintText:
                                           'e.g., Virac, Catanduanes, Philippines',
-                                      fillColor: AppColors.surface,
-                                      prefixIcon: const Icon(
+                                      fillColor: p.surface,
+                                      prefixIcon: Icon(
                                         Icons.location_on_outlined,
-                                        color: AppColors.emeraldText,
+                                        color: p.accentText,
                                         size: 20,
                                       ),
                                     ),
@@ -303,7 +327,9 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   Text(
                                     'Used to check local ingredient availability.',
-                                    style: AppTypography.bodySm(),
+                                    style: AppTypography.bodySm(
+                                      color: p.textSecondary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -317,27 +343,34 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                 children: [
                                   Text(
                                     'AI Engine',
-                                    style: AppTypography.titleMd(),
+                                    style: AppTypography.titleMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
                                   Text(
                                     'Gemini API Key',
-                                    style: AppTypography.labelMd(),
+                                    style: AppTypography.labelMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   TextField(
                                     controller: _apiKeyController,
                                     obscureText: _obscureKey,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onSurface,
+                                    ),
                                     decoration: safePlateInputDecoration(
+                                      context,
                                       hintText: 'AIzaSy...',
-                                      fillColor: AppColors.surface,
+                                      fillColor: p.surface,
                                       suffixIcon: IconButton(
                                         icon: Icon(
                                           _obscureKey
                                               ? Icons.visibility_outlined
                                               : Icons.visibility_off_outlined,
-                                          color: AppColors.textSecondary,
+                                          color: p.textSecondary,
                                           size: 20,
                                         ),
                                         onPressed: () => setState(
@@ -354,15 +387,15 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                         child: Text(
                                           'Get a free key from Google AI Studio',
                                           style: AppTypography.bodySm(
-                                            color: AppColors.emeraldText,
+                                            color: p.accentText,
                                           ),
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Icon(
+                                      Icon(
                                         Icons.open_in_new,
                                         size: 14,
-                                        color: AppColors.emeraldText,
+                                        color: p.accentText,
                                       ),
                                     ],
                                   ),
@@ -394,7 +427,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                             child: Text(
                               'Skip for now',
                               style: AppTypography.labelMd(
-                                color: AppColors.textSecondary,
+                                color: p.textSecondary,
                               ),
                             ),
                           ),

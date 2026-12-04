@@ -9,17 +9,21 @@ class SafeMarketListScreen extends StatelessWidget {
   final SafePlateState state;
 
   Future<void> _showAddItemDialog(BuildContext context) async {
+    final p = context.palette;
     final controller = TextEditingController();
     String selectedCategory = 'Pantry Staples';
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: p.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.lg),
           ),
-          title: Text('Add Safe Market Item', style: AppTypography.titleLg()),
+          title: Text(
+            'Add Safe Market Item',
+            style: AppTypography.titleLg(color: p.onSurface),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,27 +31,39 @@ class SafeMarketListScreen extends StatelessWidget {
               TextField(
                 controller: controller,
                 autofocus: true,
+                style: AppTypography.bodyMd(color: p.onSurface),
                 decoration: safePlateInputDecoration(
+                  context,
                   hintText: 'e.g., Fresh ginger, Oatmeal',
                 ),
               ),
               const SizedBox(height: AppSpacing.gutterMd),
               DropdownButtonFormField<String>(
                 initialValue: selectedCategory,
-                decoration: safePlateInputDecoration(hintText: ''),
-                dropdownColor: AppColors.surface,
-                items: const [
+                decoration: safePlateInputDecoration(context, hintText: ''),
+                dropdownColor: p.surface,
+                style: AppTypography.bodyMd(color: p.onSurface),
+                items: [
                   DropdownMenuItem(
                     value: 'Proteins',
-                    child: Text('Proteins'),
+                    child: Text(
+                      'Proteins',
+                      style: AppTypography.bodyMd(color: p.onSurface),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: 'Drinks & Hydration',
-                    child: Text('Drinks & Hydration'),
+                    child: Text(
+                      'Drinks & Hydration',
+                      style: AppTypography.bodyMd(color: p.onSurface),
+                    ),
                   ),
                   DropdownMenuItem(
                     value: 'Pantry Staples',
-                    child: Text('Pantry Staples'),
+                    child: Text(
+                      'Pantry Staples',
+                      style: AppTypography.bodyMd(color: p.onSurface),
+                    ),
                   ),
                 ],
                 onChanged: (v) {
@@ -61,14 +77,14 @@ class SafeMarketListScreen extends StatelessWidget {
               onPressed: () => Navigator.pop(context, false),
               child: Text(
                 'Cancel',
-                style: AppTypography.labelLg(color: AppColors.textSecondary),
+                style: AppTypography.labelLg(color: p.textSecondary),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.freshEmerald,
-                foregroundColor: AppColors.onFreshEmerald,
+                backgroundColor: p.primary,
+                foregroundColor: p.onPrimary,
                 elevation: 0,
               ),
               child: const Text('Add'),
@@ -84,6 +100,7 @@ class SafeMarketListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
@@ -93,7 +110,7 @@ class SafeMarketListScreen extends StatelessWidget {
           'Pantry Staples',
         ];
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -123,12 +140,16 @@ class SafeMarketListScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   'Safe Market List',
-                                  style: AppTypography.headlineMd(),
+                                  style: AppTypography.headlineMd(
+                                    color: p.onBackground,
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.gutterXs),
                                 Text(
                                   'Offline grocery checklist for ${state.shortLocation}',
-                                  style: AppTypography.bodySm(),
+                                  style: AppTypography.bodySm(
+                                    color: p.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -160,7 +181,12 @@ class SafeMarketListScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(cat, style: AppTypography.titleMd()),
+                                    Text(
+                                      cat,
+                                      style: AppTypography.titleMd(
+                                        color: p.onSurface,
+                                      ),
+                                    ),
                                     const SizedBox(height: AppSpacing.gutterSm),
                                     ...items.map(
                                       (item) => InkWell(
@@ -188,9 +214,8 @@ class SafeMarketListScreen extends StatelessWidget {
                                                   item.name,
                                                   style: AppTypography.bodyMd(
                                                     color: item.checked
-                                                        ? AppColors
-                                                            .textSecondary
-                                                        : AppColors.onSurface,
+                                                        ? p.textSecondary
+                                                        : p.onSurface,
                                                   ).copyWith(
                                                     decoration: item.checked
                                                         ? TextDecoration

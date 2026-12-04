@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/safeplate_models.dart';
 import '../theme/safeplate_theme.dart';
 
-/// Elevated card (`#FFFFFF`, 16px radius, soft ambient shadow, no harsh border).
+/// Elevated card matching the active theme's surface, radius, and shadow.
 class SafePlateCard extends StatelessWidget {
   const SafePlateCard({
     super.key,
@@ -19,11 +19,14 @@ class SafePlateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+    final effectiveBorder = borderColor ??
+        (p == SafePlatePalette.highContrast ? p.outline : null);
     final decoration = BoxDecoration(
-      color: AppColors.surface,
+      color: p.surface,
       borderRadius: BorderRadius.circular(AppRadii.lg),
-      border: borderColor != null ? Border.all(color: borderColor!) : null,
-      boxShadow: AppShadows.card,
+      border: effectiveBorder != null ? Border.all(color: effectiveBorder) : null,
+      boxShadow: p.cardShadow,
     );
 
     if (onTap != null) {
@@ -78,7 +81,7 @@ class SemanticAccentCard extends StatelessWidget {
   }
 }
 
-/// Primary CTA button matching `12px` radius, `#10B981` fill, `#002113` ink.
+/// Primary CTA button matching `12px` radius and active theme primary/onPrimary.
 class SafePlatePrimaryButton extends StatelessWidget {
   const SafePlatePrimaryButton({
     super.key,
@@ -95,13 +98,14 @@ class SafePlatePrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final btn = ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.freshEmerald,
-        foregroundColor: AppColors.onFreshEmerald,
-        disabledBackgroundColor: AppColors.surfaceVariant,
-        disabledForegroundColor: AppColors.textSecondary,
+        backgroundColor: p.primary,
+        foregroundColor: p.onPrimary,
+        disabledBackgroundColor: p.surfaceVariant,
+        disabledForegroundColor: p.textSecondary,
         elevation: 0,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.gutterXl,
@@ -110,7 +114,7 @@ class SafePlatePrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
         ),
-        textStyle: AppTypography.labelLg(color: AppColors.onFreshEmerald),
+        textStyle: AppTypography.labelLg(color: p.onPrimary),
       ),
       child: Row(
         mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -134,7 +138,7 @@ class SafePlatePrimaryButton extends StatelessWidget {
   }
 }
 
-/// Secondary outlined button (`1px` `#10B981` border, `#006C49` text).
+/// Secondary outlined button (`1px` primary border, accentText ink).
 class SafePlateSecondaryButton extends StatelessWidget {
   const SafePlateSecondaryButton({
     super.key,
@@ -151,12 +155,13 @@ class SafePlateSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final btn = OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.emeraldText,
-        side: const BorderSide(color: AppColors.freshEmerald),
+        backgroundColor: p.surface,
+        foregroundColor: p.accentText,
+        side: BorderSide(color: p.primary),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.gutterLg,
           vertical: 12,
@@ -164,7 +169,7 @@ class SafePlateSecondaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
         ),
-        textStyle: AppTypography.labelLg(color: AppColors.emeraldText),
+        textStyle: AppTypography.labelLg(color: p.accentText),
       ),
       child: Row(
         mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -188,29 +193,30 @@ class SafePlateSecondaryButton extends StatelessWidget {
   }
 }
 
-/// Circular 40x40 icon button with 1px `#E2E8F0` border.
+/// Circular 40x40 icon button with 1px outline border.
 class SafePlateCircleIconButton extends StatelessWidget {
   const SafePlateCircleIconButton({
     super.key,
     required this.icon,
     required this.onPressed,
     this.tooltip,
-    this.iconColor = AppColors.onSurface,
+    this.iconColor,
   });
 
   final IconData icon;
   final VoidCallback onPressed;
   final String? tooltip;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
-        color: AppColors.surface,
-        shape: const CircleBorder(
-          side: BorderSide(color: AppColors.outline),
+        color: p.surface,
+        shape: CircleBorder(
+          side: BorderSide(color: p.outline),
         ),
         child: InkWell(
           onTap: onPressed,
@@ -218,7 +224,7 @@ class SafePlateCircleIconButton extends StatelessWidget {
           child: SizedBox(
             width: 40,
             height: 40,
-            child: Icon(icon, size: 20, color: iconColor),
+            child: Icon(icon, size: 20, color: iconColor ?? p.onSurface),
           ),
         ),
       ),
@@ -243,12 +249,11 @@ class SafePlateFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Material(
-      color: selected ? AppColors.freshEmerald : AppColors.surface,
+      color: selected ? p.primary : p.surface,
       shape: StadiumBorder(
-        side: selected
-            ? BorderSide.none
-            : const BorderSide(color: AppColors.outline),
+        side: selected ? BorderSide.none : BorderSide(color: p.outline),
       ),
       child: InkWell(
         onTap: onTap,
@@ -261,7 +266,7 @@ class SafePlateFilterChip extends StatelessWidget {
           child: Text(
             label,
             style: AppTypography.labelMd(
-              color: selected ? AppColors.onFreshEmerald : AppColors.onSurface,
+              color: selected ? p.onPrimary : p.onSurface,
             ),
           ),
         ),
@@ -287,9 +292,9 @@ class SafePlateActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = warningStyle ? AppColors.warningTint : AppColors.primaryTint;
-    final fg =
-        warningStyle ? AppColors.onWarningTint : AppColors.onPrimaryTint;
+    final p = context.palette;
+    final bg = warningStyle ? p.warningTint : p.primaryTint;
+    final fg = warningStyle ? p.onWarningTint : p.onPrimaryTint;
 
     return Material(
       color: bg,
@@ -334,6 +339,7 @@ class VerdictBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final Color bg;
     final Color fg;
     final String text;
@@ -341,20 +347,18 @@ class VerdictBadge extends StatelessWidget {
 
     switch (verdict) {
       case SafetyVerdict.safe:
-        bg = expandedBanner ? AppColors.freshEmerald : AppColors.primaryTint;
-        fg = expandedBanner
-            ? AppColors.onFreshEmerald
-            : AppColors.onPrimaryTint;
+        bg = expandedBanner ? p.primary : p.primaryTint;
+        fg = expandedBanner ? p.onPrimary : p.onPrimaryTint;
         text = expandedBanner ? 'SAFE TO EAT' : 'SAFE';
         icon = Icons.check_circle_outline;
       case SafetyVerdict.moderation:
-        bg = expandedBanner ? AppColors.warning : AppColors.warningTint;
-        fg = expandedBanner ? AppColors.onWarning : AppColors.onWarningTint;
+        bg = expandedBanner ? p.warning : p.warningTint;
+        fg = expandedBanner ? p.onWarning : p.onWarningTint;
         text = expandedBanner ? 'EAT IN MODERATION' : 'MODERATION';
         icon = Icons.warning_amber_rounded;
       case SafetyVerdict.avoid:
-        bg = expandedBanner ? AppColors.danger : AppColors.dangerTint;
-        fg = expandedBanner ? AppColors.surface : AppColors.onDangerTint;
+        bg = expandedBanner ? p.danger : p.dangerTint;
+        fg = expandedBanner ? p.onDanger : p.onDangerTint;
         text = expandedBanner ? 'AVOID FOR NOW' : 'AVOID';
         icon = Icons.block;
     }
@@ -387,18 +391,20 @@ class VerdictBadge extends StatelessWidget {
   }
 }
 
-/// Standard SafePlate text input decoration (`12px` radius, `#E2E8F0` border, `#10B981` focus).
-InputDecoration safePlateInputDecoration({
+/// Standard SafePlate text input decoration (`12px` radius, theme-aware borders & text).
+InputDecoration safePlateInputDecoration(
+  BuildContext context, {
   required String hintText,
   Widget? prefixIcon,
   Widget? suffixIcon,
-  Color fillColor = AppColors.background,
+  Color? fillColor,
 }) {
+  final p = context.palette;
   return InputDecoration(
     hintText: hintText,
-    hintStyle: AppTypography.bodyMd(color: AppColors.textSecondary),
+    hintStyle: AppTypography.bodyMd(color: p.textSecondary),
     filled: true,
-    fillColor: fillColor,
+    fillColor: fillColor ?? p.background,
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     contentPadding: const EdgeInsets.symmetric(
@@ -407,15 +413,15 @@ InputDecoration safePlateInputDecoration({
     ),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.md),
-      borderSide: const BorderSide(color: AppColors.outline),
+      borderSide: BorderSide(color: p.outline),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.md),
-      borderSide: const BorderSide(color: AppColors.outline),
+      borderSide: BorderSide(color: p.outline),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadii.md),
-      borderSide: const BorderSide(color: AppColors.freshEmerald, width: 1.5),
+      borderSide: BorderSide(color: p.primary, width: 1.5),
     ),
   );
 }

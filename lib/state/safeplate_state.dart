@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/safeplate_models.dart';
 import '../services/connectivity_probe.dart';
+import '../theme/safeplate_theme.dart';
 
 enum ConnectivityStatus { checking, online, offline }
 
@@ -15,9 +16,11 @@ class SafePlateState extends ChangeNotifier {
   ConnectivityStatus _connectivityStatus;
   bool _isCheckingConnectivity = false;
 
-  // Onboarding & Navigation
+  // Onboarding & Navigation & Theme
   bool _hasCompletedSetup = false;
   int _selectedTabIndex = 0;
+  SafePlateThemeMode _themeMode = SafePlateThemeMode.emeraldLight;
+  double _textScale = 1.0;
 
   // Profile & Preferences
   int _age = 23;
@@ -90,9 +93,12 @@ class SafePlateState extends ChangeNotifier {
         'Pinch of sea salt',
       ],
       cookingSteps: [
-        'Pat chicken breast dry and rub with crushed garlic and a pinch of salt.',
-        'Grill or pan-sear with a splash of water for 5–6 minutes per side until cooked through without charring.',
-        'Brush lightly with calamansi-free soy glaze and serve over warm steamed white rice.',
+        '1. Prep & Trim: Pat 180g skinless chicken breast dry with a clean paper towel and trim off any remaining fat.',
+        '2. Season Gently: Rub evenly with 2 cloves crushed garlic, 1 tsp calamansi-free soy glaze, and a light pinch of sea salt. Let rest 5 minutes.',
+        '3. Heat Pan: Warm a non-stick skillet or grill pan over medium heat and add 1 tbsp water (skip heavy cooking oil).',
+        '4. Cook Chicken: Sear chicken for 5–6 minutes on the first side without moving it, then flip and cook another 5–6 minutes until the center is opaque and no longer pink.',
+        '5. Rest & Slice: Transfer chicken to a clean plate and let rest 3 minutes before slicing into strips so juices stay locked in.',
+        '6. Plate & Serve: Serve over 1 cup warm steamed white rice alongside a glass of plain drinking water.',
       ],
     ),
     const FoodSafetyGuide(
@@ -153,9 +159,12 @@ class SafePlateState extends ChangeNotifier {
         '1 glass plain drinking water',
       ],
       cookingSteps: [
-        'Remove any skin and visible fat from the chicken breast, then season lightly with garlic and a pinch of salt.',
-        'Pan-grill or steam over medium-low heat with 1 tbsp water for 6–8 minutes until tender and oil-free.',
-        'Serve with plain steamed rice and pair with plain water instead of iced coffee.',
+        '1. Prep & Trim: Remove all crispy skin, breading, and visible fat from 180g chicken breast, then pat dry.',
+        '2. Mild Seasoning: Rub chicken with 2 cloves minced garlic and a pinch of sea salt—skip chili powder, pepper, and vinegar.',
+        '3. Set Up Pan-Steaming: Place a skillet over medium-low heat and add 1 tbsp water to prevent sticking without deep-frying.',
+        '4. Cook Gently: Place chicken in the pan, cover with a lid, and steam-sear for 4 minutes per side (8 minutes total) until cooked through and tender.',
+        '5. Prepare Rice: Fluff 1 cup plain steamed white rice into a bowl to help buffer stomach acidity.',
+        '6. Plate & Hydrate: Serve sliced chicken over the rice and pair with 1 full glass of plain drinking water instead of iced coffee.',
       ],
     ),
     const FoodSafetyGuide(
@@ -207,9 +216,12 @@ class SafePlateState extends ChangeNotifier {
         'Pinch of sea salt',
       ],
       cookingSteps: [
-        'Simmer lean pork cubes in 2 cups water with fresh ginger for 20–25 minutes, skimming any surface foam.',
-        'Season lightly with sea salt—skip tamarind mix, vinegar, and chili.',
-        'Serve warm broth and tender pork alongside steamed white rice.',
+        '1. Prep Ingredients: Cut 150g lean pork tenderloin into bite-sized cubes and slice 2 thin coins of fresh ginger.',
+        '2. Start Broth: Bring 2 cups of water to a gentle boil in a pot over medium heat.',
+        '3. Simmer & Skim: Add the pork cubes and ginger, then lower heat to a gentle simmer for 20–25 minutes, skimming off any foam or excess fat.',
+        '4. Season Lightly: Add a small pinch of sea salt—avoid tamarind soup mix, vinegar, patis with chili, and souring agents.',
+        '5. Check Tenderness: Ensure pork cubes are fork-tender and the broth remains clear and mild.',
+        '6. Serve Warm: Ladle pork and clear broth into a bowl and serve alongside 1 cup steamed white rice.',
       ],
     ),
   ];
@@ -391,9 +403,12 @@ class SafePlateState extends ChangeNotifier {
       'Pinch of salt & splash of water',
     ],
     steps: [
-      'Slice skinless chicken breast into strips and rub lightly with crushed garlic and a pinch of salt.',
-      'Steam or pan-poach chicken with a splash of water for 8 minutes until tender and oil-free.',
-      'Serve over warm white rice topped with a soft-boiled egg—zero chili, zero citrus, zero veggies.',
+      '1. Prep Chicken: Pat 150g skinless chicken breast dry and slice into even, bite-sized strips for quick, even cooking.',
+      '2. Season: Rub chicken strips lightly with 2 cloves crushed garlic and a small pinch of sea salt.',
+      '3. Steam Chicken: Heat a covered pan over medium-low heat with a splash of water and steam-poach the chicken for 7–8 minutes until opaque and tender.',
+      '4. Soft-Boil Egg: In a small pot of simmering water, gently boil 1 large egg for 6–7 minutes, then cool briefly in tap water and peel.',
+      '5. Assemble Bowl: Scoop 1 cup warm white rice into a bowl and arrange the steamed garlic chicken on top.',
+      '6. Finish & Serve: Slice the soft-boiled egg over the bowl—zero chili, zero citrus, zero veggies—and pair with plain water.',
     ],
     missingItems: ['Fresh ginger (optional)', 'Purified water'],
   );
@@ -457,6 +472,8 @@ class SafePlateState extends ChangeNotifier {
   bool get isCheckingConnectivity => _isCheckingConnectivity;
   bool get hasCompletedSetup => _hasCompletedSetup;
   int get selectedTabIndex => _selectedTabIndex;
+  SafePlateThemeMode get themeMode => _themeMode;
+  double get textScale => _textScale;
   int get age => _age;
   Map<String, bool> get conditions => Map.unmodifiable(_conditions);
   List<String> get activeConditions =>
@@ -491,6 +508,136 @@ class SafePlateState extends ChangeNotifier {
       List.unmodifiable(_kitchenIngredients);
   KitchenRecipeResult get currentKitchenRecipe => _currentKitchenRecipe;
   List<MarketChecklistItem> get marketItems => List.unmodifiable(_marketItems);
+
+  List<SafeMealIdeaItem> mealIdeasForCategory(String category) {
+    switch (category) {
+      case 'Safe Breakfast':
+        return const [
+          SafeMealIdeaItem(
+            category: 'Safe Breakfast',
+            dishName: 'Warm Rolled Oats',
+            sideDish: 'Ripe Lakatan Banana',
+            caloriesLabel: '~310 kcal',
+            description: 'Low-acid, soothing morning bowl with gentle fiber.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Safe Breakfast',
+            dishName: 'Soft-Boiled Eggs',
+            sideDish: 'Plain Crackers & Warm Water',
+            caloriesLabel: '~260 kcal',
+            description: 'Oil-free protein that stays light on the stomach.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Safe Breakfast',
+            dishName: 'Plain Arroz Caldo (Mild Ginger)',
+            sideDish: 'Boiled Egg',
+            caloriesLabel: '~340 kcal',
+            description: 'Warm rice porridge without chili, garlic oil, or calamansi.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Safe Breakfast',
+            dishName: 'Steamed Egg & White Rice',
+            sideDish: 'Fresh Buko Water',
+            caloriesLabel: '~330 kcal',
+            description: 'Simple Filipino-style breakfast gentle on GERD & UTI.',
+          ),
+        ];
+      case 'Light Lunch':
+        return const [
+          SafeMealIdeaItem(
+            category: 'Light Lunch',
+            dishName: 'Grilled Bangus Fillet',
+            sideDish: 'Steamed White Rice',
+            caloriesLabel: '~380 kcal',
+            description: 'Lean local fish grilled without sour or spicy marinades.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Light Lunch',
+            dishName: 'Steamed Tilapia with Ginger',
+            sideDish: 'Plain Steamed Rice',
+            caloriesLabel: '~350 kcal',
+            description: 'Flaky, oil-free fish cooked with mild ginger slices.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Light Lunch',
+            dishName: 'Grilled Garlic Chicken Breast',
+            sideDish: 'Steamed White Rice',
+            caloriesLabel: '~370 kcal',
+            description: 'Skinless lean protein paired with acid-buffering rice.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Light Lunch',
+            dishName: 'Clear Pork & Ginger Nilaga',
+            sideDish: 'Steamed White Rice',
+            caloriesLabel: '~340 kcal',
+            description: 'Mild, non-sour broth using lean pork tenderloin.',
+          ),
+        ];
+      case 'Gentle Dinner':
+        return const [
+          SafeMealIdeaItem(
+            category: 'Gentle Dinner',
+            dishName: 'Steamed Garlic Chicken Breast',
+            sideDish: 'Plain Steamed Rice',
+            caloriesLabel: '~360 kcal',
+            description: 'Light, oil-free dinner easy to digest before bedtime.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Gentle Dinner',
+            dishName: 'Poached Fish & Rice Bowl',
+            sideDish: 'Plain Drinking Water',
+            caloriesLabel: '~320 kcal',
+            description: 'Delicate simmered fish fillet with zero heavy grease.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Gentle Dinner',
+            dishName: 'Mild Chicken Tinola Broth (No Chili)',
+            sideDish: 'Steamed White Rice',
+            caloriesLabel: '~350 kcal',
+            description: 'Soothing ginger chicken soup kept mild and low-sodium.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Gentle Dinner',
+            dishName: 'Soft-Boiled Egg & Rice Porridge',
+            sideDish: 'Warm Water',
+            caloriesLabel: '~290 kcal',
+            description: 'Gentle evening comfort meal that prevents night reflux.',
+          ),
+        ];
+      case 'Soothing Snacks':
+      default:
+        return const [
+          SafeMealIdeaItem(
+            category: 'Soothing Snacks',
+            dishName: 'Plain Skyflakes Crackers',
+            sideDish: 'Fresh Buko Water',
+            caloriesLabel: '~180 kcal',
+            description: 'Absorbs excess stomach acid while hydrating naturally.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Soothing Snacks',
+            dishName: 'Ripe Lakatan Banana',
+            sideDish: 'Plain Drinking Water',
+            caloriesLabel: '~120 kcal',
+            description: 'Naturally alkaline fruit gentle on GERD and bladder.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Soothing Snacks',
+            dishName: 'Plain Oatmeal Cup',
+            sideDish: 'Warm Water',
+            caloriesLabel: '~210 kcal',
+            description: 'Filling, bland snack with zero caffeine or added spice.',
+          ),
+          SafeMealIdeaItem(
+            category: 'Soothing Snacks',
+            dishName: 'Hard-Boiled Egg',
+            sideDish: 'Plain Crackers',
+            caloriesLabel: '~190 kcal',
+            description: 'Quick protein snack without sodium-heavy dips.',
+          ),
+        ];
+    }
+  }
 
   String get profileSummaryPill {
     final active = activeConditions.map((c) {
@@ -549,6 +696,19 @@ class SafePlateState extends ChangeNotifier {
   void setTabIndex(int index) {
     if (_selectedTabIndex == index) return;
     _selectedTabIndex = index;
+    notifyListeners();
+  }
+
+  void setThemeMode(SafePlateThemeMode mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+  }
+
+  void setTextScale(double scale) {
+    final clamped = double.parse(scale.clamp(1.0, 1.5).toStringAsFixed(2));
+    if (_textScale == clamped) return;
+    _textScale = clamped;
     notifyListeners();
   }
 
@@ -792,15 +952,20 @@ class SafePlateState extends ChangeNotifier {
             ],
       cookingSteps: hasTrigger
           ? const [
-              'Trim visible fat and remove crispy skin or heavy breading before cooking.',
-              'Season lightly with crushed garlic and a pinch of salt—skip chili, vinegar, and calamansi.',
-              'Steam, boil, or lightly grill with a splash of water for 6–8 minutes until tender and oil-free.',
-              'Serve with warm steamed white rice and a glass of plain water.',
+              '1. Prep & Trim: Remove any crispy skin, heavy breading, and visible fat from 180g chicken breast.',
+              '2. Mild Seasoning: Rub with 2 cloves crushed garlic and a pinch of sea salt—skip chili, vinegar, and calamansi.',
+              '3. Heat & Add Water: Warm a covered skillet over medium-low heat with 1 tbsp water instead of frying oil.',
+              '4. Steam-Cook: Cook for 4 minutes per side (8 minutes total) until the center is fully cooked and tender.',
+              '5. Rest & Slice: Let rest 2 minutes on a clean plate, then slice into strips.',
+              '6. Plate & Hydrate: Serve over 1 cup warm steamed white rice with a glass of plain drinking water.',
             ]
           : [
-              'Prepare $cleanDish using gentle heat—steam, boil, or lightly grill without deep-frying.',
-              'Season mildly with garlic or ginger, avoiding acidic dips and excess salt.',
-              'Plate with warm steamed rice and sip plain water alongside your meal.',
+              '1. Prep Ingredients: Trim any excess fat from 180g $cleanDish and crush 2 cloves of garlic.',
+              '2. Season Gently: Season lightly with garlic and a pinch of sea salt without acidic dips or spice.',
+              '3. Gentle Heat: Warm a steamer or non-stick pan over medium-low heat with a splash of water.',
+              '4. Cook Through: Steam, boil, or lightly grill for 6–8 minutes until tender and cooked through.',
+              '5. Prepare Rice: Fluff 1 cup warm steamed white rice into a serving bowl.',
+              '6. Plate & Serve: Arrange $cleanDish over the rice and sip plain water alongside your meal.',
             ],
     );
 
@@ -873,9 +1038,12 @@ class SafePlateState extends ChangeNotifier {
           'Pinch of sea salt',
         ],
         steps: [
-          'Season fresh fish fillet lightly with crushed garlic and a pinch of salt.',
-          'Steam for 7–9 minutes until flaky, keeping it completely oil-free.',
-          'Serve with warm white rice—zero chili, zero vinegar, ${_veggiePreference == VeggiePreference.noVeggies ? 'zero veggies' : 'gentle seasoning'}.',
+          '1. Prep Fish: Rinse 180g fresh bangus or tilapia fillet, pat dry, and check for any pin bones.',
+          '2. Season Mildly: Rub fish lightly with 2 cloves crushed garlic, 2 slices fresh ginger, and a pinch of sea salt.',
+          '3. Prepare Steamer: Bring water in a steamer pot (or covered skillet with a rack) to a gentle boil.',
+          '4. Steam Fish: Place fish on a heatproof plate and steam covered for 7–9 minutes until opaque and easily flaked with a fork.',
+          '5. Plate Rice: Scoop 1 cup warm white rice onto a serving plate.',
+          '6. Serve Safely: Transfer steamed fish onto the plate—zero chili, zero vinegar, ${_veggiePreference == VeggiePreference.noVeggies ? 'zero veggies' : 'gentle seasoning'}—and pair with plain water.',
         ],
         missingItems: const ['Fresh ginger', 'Purified water'],
       );
@@ -890,9 +1058,12 @@ class SafePlateState extends ChangeNotifier {
           'Splash of water',
         ],
         steps: [
-          'Slice skinless chicken breast into strips and rub lightly with crushed garlic and a pinch of salt.',
-          'Steam or pan-poach chicken with a splash of water for 8 minutes until tender and oil-free.',
-          'Serve over warm white rice topped with a soft-boiled egg—zero chili, zero citrus, zero veggies.',
+          '1. Prep Chicken: Pat skinless chicken breast dry and slice into even strips.',
+          '2. Season: Rub strips lightly with crushed garlic and a pinch of sea salt.',
+          '3. Steam Chicken: Cook in a covered pan over medium-low heat with a splash of water for 7–8 minutes until tender.',
+          '4. Soft-Boil Egg: Simmer 1 egg in a small pot of water for 6–7 minutes, cool in tap water, and peel.',
+          '5. Assemble Bowl: Place 1 cup warm white rice in a bowl and top with the steamed garlic chicken.',
+          '6. Finish & Serve: Add the halved soft-boiled egg—zero chili, zero citrus, zero veggies—and drink plain water.',
         ],
         missingItems: const ['Fresh ginger (optional)', 'Purified water'],
       );
@@ -907,9 +1078,12 @@ class SafePlateState extends ChangeNotifier {
           'Pinch of sea salt',
         ],
         steps: [
-          'Prepare ${items.take(2).join(' and ')} with a light pinch of salt and no chili or citrus.',
-          'Simmer gently in water for 8–10 minutes to keep fats low and digestion easy.',
-          'Serve warm and pair with a glass of plain water.',
+          '1. Prep Ingredients: Rinse and cut ${items.take(2).join(' and ')} into uniform, bite-sized pieces.',
+          '2. Start Simmer: Bring 1 cup of water to a gentle simmer in a small pot over medium-low heat.',
+          '3. Season Lightly: Add a small pinch of sea salt—no chili, vinegar, or citrus.',
+          '4. Poach Gently: Add ingredients and simmer covered for 8–10 minutes until fully cooked and tender.',
+          '5. Check & Drain: Verify doneness and transfer to a warm serving bowl with a little light broth.',
+          '6. Serve Warm: Enjoy while warm and pair with a glass of plain drinking water.',
         ],
         missingItems: const ['Fresh buko (coconut)', 'Plain crackers'],
       );

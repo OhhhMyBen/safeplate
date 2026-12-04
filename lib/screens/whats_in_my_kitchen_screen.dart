@@ -31,6 +31,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
@@ -40,7 +41,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
         }).join(' + ');
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -70,12 +71,16 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                               children: [
                                 Text(
                                   "What's in My Kitchen?",
-                                  style: AppTypography.headlineMd(),
+                                  style: AppTypography.headlineMd(
+                                    color: p.onBackground,
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.gutterXs),
                                 Text(
                                   'Build a safe meal from ingredients you already have.',
-                                  style: AppTypography.bodySm(),
+                                  style: AppTypography.bodySm(
+                                    color: p.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -106,8 +111,11 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                         child: TextField(
                                           controller: _ingredientController,
                                           onSubmitted: (_) => _addIngredient(),
-                                          style: AppTypography.bodyMd(),
+                                          style: AppTypography.bodyMd(
+                                            color: p.onSurface,
+                                          ),
                                           decoration: safePlateInputDecoration(
+                                            context,
                                             hintText:
                                                 'Add an ingredient (e.g., Eggs, Chicken, Garlic)',
                                           ),
@@ -122,10 +130,8 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                         child: ElevatedButton(
                                           onPressed: _addIngredient,
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.freshEmerald,
-                                            foregroundColor:
-                                                AppColors.onFreshEmerald,
+                                            backgroundColor: p.primary,
+                                            foregroundColor: p.onPrimary,
                                             elevation: 0,
                                             padding: EdgeInsets.zero,
                                             shape: RoundedRectangleBorder(
@@ -154,7 +160,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                               bottom: 6,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.primaryTint,
+                                              color: p.primaryTint,
                                               borderRadius:
                                                   BorderRadius.circular(
                                                 AppRadii.full,
@@ -166,8 +172,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                                 Text(
                                                   ing,
                                                   style: AppTypography.labelMd(
-                                                    color:
-                                                        AppColors.onPrimaryTint,
+                                                    color: p.onPrimaryTint,
                                                   ),
                                                 ),
                                                 const SizedBox(
@@ -180,13 +185,13 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                                   ),
                                                   customBorder:
                                                       const CircleBorder(),
-                                                  child: const Padding(
-                                                    padding: EdgeInsets.all(2),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(2),
                                                     child: Icon(
                                                       Icons.close,
                                                       size: 14,
-                                                      color: AppColors
-                                                          .onPrimaryTint,
+                                                      color: p.onPrimaryTint,
                                                     ),
                                                   ),
                                                 ),
@@ -203,7 +208,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                       vertical: AppSpacing.gutterXs,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.surfaceVariant,
+                                      color: p.surfaceVariant,
                                       borderRadius: BorderRadius.circular(
                                         AppRadii.full,
                                       ),
@@ -211,19 +216,19 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.verified_outlined,
                                           size: 16,
-                                          color: AppColors.emeraldText,
+                                          color: p.accentText,
                                         ),
                                         const SizedBox(
                                           width: AppSpacing.gutterXs,
                                         ),
                                         Flexible(
                                           child: Text(
-                                            'Respecting: $activeText • ${widget.state.veggiePreference.shortLabel}',
+                                            'Respecting: ${activeText.isEmpty ? 'General' : activeText} • ${widget.state.veggiePreference.shortLabel}',
                                             style: AppTypography.labelSm(
-                                              color: AppColors.onSurfaceVariant,
+                                              color: p.onSurfaceVariant,
                                             ),
                                           ),
                                         ),
@@ -242,9 +247,9 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
 
-                            // Generated Recipe Output Card
+                            // Generated Recipe Header & Ingredients Card
                             SafePlateCard(
-                              borderColor: AppColors.freshEmerald,
+                              borderColor: p.primary,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -258,7 +263,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                           vertical: AppSpacing.gutterXs,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primaryTint,
+                                          color: p.primaryTint,
                                           borderRadius: BorderRadius.circular(
                                             AppRadii.full,
                                           ),
@@ -266,7 +271,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                         child: Text(
                                           recipe.badgeLabel,
                                           style: AppTypography.labelSm(
-                                            color: AppColors.onPrimaryTint,
+                                            color: p.onPrimaryTint,
                                           ),
                                         ),
                                       ),
@@ -276,14 +281,16 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                           vertical: AppSpacing.gutterXs,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.surfaceVariant,
+                                          color: p.surfaceVariant,
                                           borderRadius: BorderRadius.circular(
                                             AppRadii.full,
                                           ),
                                         ),
                                         child: Text(
                                           recipe.caloriesLabel,
-                                          style: AppTypography.labelSm(),
+                                          style: AppTypography.labelSm(
+                                            color: p.onSurfaceVariant,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -291,16 +298,30 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                   const SizedBox(height: AppSpacing.gutterSm),
                                   Text(
                                     recipe.title,
-                                    style: AppTypography.titleLg(),
-                                  ),
-                                  const SizedBox(height: AppSpacing.gutterMd),
-                                  Text(
-                                    'Ingredients',
-                                    style: AppTypography.labelMd(
-                                      color: AppColors.textSecondary,
+                                    style: AppTypography.titleLg(
+                                      color: p.onSurface,
                                     ),
                                   ),
-                                  const SizedBox(height: AppSpacing.gutterXs),
+                                  const SizedBox(height: AppSpacing.gutterMd),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.shopping_basket_outlined,
+                                        size: 18,
+                                        color: p.accentText,
+                                      ),
+                                      const SizedBox(
+                                        width: AppSpacing.gutterXs,
+                                      ),
+                                      Text(
+                                        'Ingredients',
+                                        style: AppTypography.titleMd(
+                                          color: p.onSurface,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterSm),
                                   Wrap(
                                     spacing: AppSpacing.gutterXs,
                                     runSpacing: AppSpacing.gutterXs,
@@ -312,7 +333,7 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                               vertical: AppSpacing.gutterXs,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.primaryTint,
+                                              color: p.primaryTint,
                                               borderRadius:
                                                   BorderRadius.circular(
                                                 AppRadii.full,
@@ -321,21 +342,44 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                             child: Text(
                                               ing,
                                               style: AppTypography.labelSm(
-                                                color: AppColors.onPrimaryTint,
+                                                color: p.onPrimaryTint,
                                               ),
                                             ),
                                           ),
                                         )
                                         .toList(),
                                   ),
-                                  const SizedBox(height: AppSpacing.gutterMd),
-                                  Text(
-                                    'How to Cook It',
-                                    style: AppTypography.labelMd(
-                                      color: AppColors.textSecondary,
-                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.gutterLg),
+
+                            // Separate How to Cook It Card (Complete Step-by-Step)
+                            SafePlateCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.soup_kitchen_outlined,
+                                        size: 20,
+                                        color: p.accentText,
+                                      ),
+                                      const SizedBox(
+                                        width: AppSpacing.gutterSm,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          'How to Cook It',
+                                          style: AppTypography.titleMd(
+                                            color: p.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: AppSpacing.gutterSm),
+                                  const SizedBox(height: AppSpacing.gutterMd),
                                   ...recipe.steps.asMap().entries.map(
                                         (entry) => Padding(
                                           padding: const EdgeInsets.only(
@@ -346,21 +390,20 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Container(
-                                                width: 20,
-                                                height: 20,
+                                                width: 22,
+                                                height: 22,
                                                 margin: const EdgeInsets.only(
-                                                  top: 2,
+                                                  top: 1,
                                                 ),
-                                                decoration: const BoxDecoration(
-                                                  color: AppColors.primaryTint,
+                                                decoration: BoxDecoration(
+                                                  color: p.primaryTint,
                                                   shape: BoxShape.circle,
                                                 ),
                                                 alignment: Alignment.center,
                                                 child: Text(
                                                   '${entry.key + 1}',
                                                   style: AppTypography.labelSm(
-                                                    color:
-                                                        AppColors.onPrimaryTint,
+                                                    color: p.onPrimaryTint,
                                                   ),
                                                 ),
                                               ),
@@ -369,8 +412,13 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                               ),
                                               Expanded(
                                                 child: Text(
-                                                  entry.value,
-                                                  style: AppTypography.bodyMd(),
+                                                  entry.value.replaceFirst(
+                                                    RegExp(r'^\d+\.\s*'),
+                                                    '',
+                                                  ),
+                                                  style: AppTypography.bodyMd(
+                                                    color: p.onSurface,
+                                                  ),
                                                 ),
                                               ),
                                             ],

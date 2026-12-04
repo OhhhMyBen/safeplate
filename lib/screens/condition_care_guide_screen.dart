@@ -10,19 +10,25 @@ class ConditionCareGuideScreen extends StatelessWidget {
   final SafePlateState state;
 
   Future<void> _showAddConditionDialog(BuildContext context) async {
+    final p = context.palette;
     final controller = TextEditingController();
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: p.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
-        title: Text('Add Condition Guide', style: AppTypography.titleLg()),
+        title: Text(
+          'Add Condition Guide',
+          style: AppTypography.titleLg(color: p.onSurface),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
+          style: AppTypography.bodyMd(color: p.onSurface),
           decoration: safePlateInputDecoration(
+            context,
             hintText: 'e.g., Gout, Gastritis',
           ),
         ),
@@ -31,14 +37,14 @@ class ConditionCareGuideScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: AppTypography.labelLg(color: AppColors.textSecondary),
+              style: AppTypography.labelLg(color: p.textSecondary),
             ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, controller.text),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.freshEmerald,
-              foregroundColor: AppColors.onFreshEmerald,
+              backgroundColor: p.primary,
+              foregroundColor: p.onPrimary,
               elevation: 0,
             ),
             child: const Text('Add'),
@@ -54,6 +60,7 @@ class ConditionCareGuideScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
@@ -83,12 +90,14 @@ class ConditionCareGuideScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Condition Care Guide',
-                            style: AppTypography.headlineLg(),
+                            style: AppTypography.headlineLg(
+                              color: p.onBackground,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.gutterXs),
                           Text(
                             'Tailored to Age ${state.age} • ${state.veggiePreference.shortLabel} • ${state.shortLocation}',
-                            style: AppTypography.bodySm(),
+                            style: AppTypography.bodySm(color: p.textSecondary),
                           ),
                         ],
                       ),
@@ -145,21 +154,21 @@ class ConditionCareGuideScreen extends StatelessWidget {
                   SafePlateCard(
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.medical_information_outlined,
                           size: 32,
-                          color: AppColors.textSecondary,
+                          color: p.textSecondary,
                         ),
                         const SizedBox(height: AppSpacing.gutterSm),
                         Text(
                           'No active conditions selected',
-                          style: AppTypography.titleMd(),
+                          style: AppTypography.titleMd(color: p.onSurface),
                         ),
                         const SizedBox(height: AppSpacing.gutterXs),
                         Text(
                           'Tap + Add Condition above or add one in Settings to view tailored Dos, Don’ts, and recovery habits.',
                           textAlign: TextAlign.center,
-                          style: AppTypography.bodySm(),
+                          style: AppTypography.bodySm(color: p.textSecondary),
                         ),
                       ],
                     ),
@@ -174,16 +183,16 @@ class ConditionCareGuideScreen extends StatelessWidget {
                         vertical: AppSpacing.gutterXs,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryTint,
+                        color: p.primaryTint,
                         borderRadius: BorderRadius.circular(AppRadii.full),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.offline_pin_outlined,
                             size: 16,
-                            color: AppColors.onPrimaryTint,
+                            color: p.onPrimaryTint,
                           ),
                           const SizedBox(width: AppSpacing.gutterXs),
                           Flexible(
@@ -192,7 +201,7 @@ class ConditionCareGuideScreen extends StatelessWidget {
                                   ? 'Offline Mode • Using saved local guide'
                                   : 'Saved Offline • Ready anytime without internet',
                               style: AppTypography.labelSm(
-                                color: AppColors.onPrimaryTint,
+                                color: p.onPrimaryTint,
                               ),
                             ),
                           ),
@@ -204,24 +213,24 @@ class ConditionCareGuideScreen extends StatelessWidget {
 
                   // Section 1: Dos
                   SemanticAccentCard(
-                    backgroundColor: AppColors.primaryTint,
-                    accentColor: AppColors.freshEmerald,
+                    backgroundColor: p.primaryTint,
+                    accentColor: p.primary,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_outline,
                               size: 20,
-                              color: AppColors.onPrimaryTint,
+                              color: p.onPrimaryTint,
                             ),
                             const SizedBox(width: AppSpacing.gutterSm),
                             Expanded(
                               child: Text(
                                 'Dos: Safe Everyday Foods',
                                 style: AppTypography.titleMd(
-                                  color: AppColors.onPrimaryTint,
+                                  color: p.onPrimaryTint,
                                 ),
                               ),
                             ),
@@ -238,13 +247,15 @@ class ConditionCareGuideScreen extends StatelessWidget {
                                 Icon(
                                   item.icon,
                                   size: 18,
-                                  color: AppColors.emeraldText,
+                                  color: p.onPrimaryTint,
                                 ),
                                 const SizedBox(width: AppSpacing.gutterSm),
                                 Expanded(
                                   child: Text(
                                     item.text,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onPrimaryTint,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -258,24 +269,24 @@ class ConditionCareGuideScreen extends StatelessWidget {
 
                   // Section 2: Don'ts
                   SemanticAccentCard(
-                    backgroundColor: AppColors.dangerTint,
-                    accentColor: AppColors.danger,
+                    backgroundColor: p.dangerTint,
+                    accentColor: p.danger,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.block,
                               size: 20,
-                              color: AppColors.onDangerTint,
+                              color: p.onDangerTint,
                             ),
                             const SizedBox(width: AppSpacing.gutterSm),
                             Expanded(
                               child: Text(
                                 "Don'ts: Foods & Drinks to Cut Out",
                                 style: AppTypography.titleMd(
-                                  color: AppColors.onDangerTint,
+                                  color: p.onDangerTint,
                                 ),
                               ),
                             ),
@@ -292,13 +303,15 @@ class ConditionCareGuideScreen extends StatelessWidget {
                                 Icon(
                                   item.icon,
                                   size: 18,
-                                  color: AppColors.onDangerTint,
+                                  color: p.onDangerTint,
                                 ),
                                 const SizedBox(width: AppSpacing.gutterSm),
                                 Expanded(
                                   child: Text(
                                     item.text,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onDangerTint,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -315,7 +328,10 @@ class ConditionCareGuideScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Recovery Habits', style: AppTypography.titleMd()),
+                        Text(
+                          'Recovery Habits',
+                          style: AppTypography.titleMd(color: p.onSurface),
+                        ),
                         const SizedBox(height: AppSpacing.gutterMd),
                         ...care.recoveryHabits.map(
                           (item) => Padding(
@@ -327,13 +343,15 @@ class ConditionCareGuideScreen extends StatelessWidget {
                                 Icon(
                                   item.icon,
                                   size: 18,
-                                  color: AppColors.emeraldText,
+                                  color: p.accentText,
                                 ),
                                 const SizedBox(width: AppSpacing.gutterSm),
                                 Expanded(
                                   child: Text(
                                     item.text,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -348,9 +366,9 @@ class ConditionCareGuideScreen extends StatelessWidget {
                   // Section 4: Red-Flag Medical Warning Card
                   Container(
                     decoration: BoxDecoration(
-                      color: AppColors.dangerTint,
+                      color: p.dangerTint,
                       borderRadius: BorderRadius.circular(AppRadii.lg),
-                      border: Border.all(color: AppColors.dangerBorder),
+                      border: Border.all(color: p.dangerBorder),
                     ),
                     padding: const EdgeInsets.all(AppSpacing.gutterXl),
                     child: Column(
@@ -358,17 +376,17 @@ class ConditionCareGuideScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.emergency,
                               size: 22,
-                              color: AppColors.onDangerTint,
+                              color: p.onDangerTint,
                             ),
                             const SizedBox(width: AppSpacing.gutterSm),
                             Expanded(
                               child: Text(
                                 'When to See a Doctor Immediately',
                                 style: AppTypography.titleMd(
-                                  color: AppColors.onDangerTint,
+                                  color: p.onDangerTint,
                                 ),
                               ),
                             ),
@@ -377,9 +395,7 @@ class ConditionCareGuideScreen extends StatelessWidget {
                         const SizedBox(height: AppSpacing.gutterSm),
                         Text(
                           care.redFlagIntro,
-                          style: AppTypography.bodySm(
-                            color: AppColors.onDangerTint,
-                          ),
+                          style: AppTypography.bodySm(color: p.onDangerTint),
                         ),
                         const SizedBox(height: AppSpacing.gutterSm),
                         ...care.redFlags.map(
@@ -393,13 +409,15 @@ class ConditionCareGuideScreen extends StatelessWidget {
                                 Text(
                                   '• ',
                                   style: AppTypography.bodyMd(
-                                    color: AppColors.onDangerTint,
+                                    color: p.onDangerTint,
                                   ).copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 Expanded(
                                   child: Text(
                                     flag,
-                                    style: AppTypography.bodyMd(),
+                                    style: AppTypography.bodyMd(
+                                      color: p.onDangerTint,
+                                    ),
                                   ),
                                 ),
                               ],

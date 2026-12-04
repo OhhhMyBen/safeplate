@@ -39,19 +39,27 @@ class _SafePlateAppState extends State<SafePlateApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'SafePlate',
-      debugShowCheckedModeBanner: false,
-      theme: SafePlateTheme.light(),
-      home: ListenableBuilder(
-        listenable: _state,
-        builder: (context, _) {
-          if (!_state.hasCompletedSetup) {
-            return FirstTimeSetupScreen(state: _state);
-          }
-          return MainShell(state: _state);
-        },
-      ),
+    return ListenableBuilder(
+      listenable: _state,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'SafePlate',
+          debugShowCheckedModeBanner: false,
+          theme: SafePlateTheme.fromMode(_state.themeMode),
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(_state.textScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: !_state.hasCompletedSetup
+              ? FirstTimeSetupScreen(state: _state)
+              : MainShell(state: _state),
+        );
+      },
     );
   }
 }

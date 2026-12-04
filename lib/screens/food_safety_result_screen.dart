@@ -56,6 +56,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
@@ -65,7 +66,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
         final isBookmarked = savedMatch?.isBookmarked ?? _guide.isBookmarked;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: p.background,
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -88,17 +89,25 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             tooltip: 'Go back',
                             onPressed: () => Navigator.of(context).pop(),
                           ),
-                          Text(
-                            'Food Safety Result',
-                            style: AppTypography.titleLg(),
+                          const SizedBox(width: AppSpacing.gutterSm),
+                          Expanded(
+                            child: Text(
+                              'Food Safety Result',
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleLg(
+                                color: p.onBackground,
+                              ),
+                            ),
                           ),
+                          const SizedBox(width: AppSpacing.gutterSm),
                           SafePlateCircleIconButton(
                             icon: isBookmarked
                                 ? Icons.bookmark
                                 : Icons.bookmark_border,
-                            iconColor: isBookmarked
-                                ? AppColors.emeraldText
-                                : AppColors.onSurface,
+                            iconColor:
+                                isBookmarked ? p.accentText : p.onSurface,
                             tooltip: 'Bookmark food guide',
                             onPressed: () {
                               widget.state.toggleBookmarkGuide(_guide);
@@ -128,7 +137,9 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             // Meal Header & Verdict Banner
                             Text(
                               _guide.dishTitle,
-                              style: AppTypography.headlineLg(),
+                              style: AppTypography.headlineLg(
+                                color: p.onBackground,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.gutterMd),
                             Wrap(
@@ -145,26 +156,29 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                     vertical: AppSpacing.gutterXs,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.surface,
+                                    color: p.surface,
                                     borderRadius:
                                         BorderRadius.circular(AppRadii.full),
-                                    border:
-                                        Border.all(color: AppColors.outline),
+                                    border: Border.all(color: p.outline),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.local_fire_department_outlined,
                                         size: 16,
-                                        color: AppColors.warning,
+                                        color: p.warning,
                                       ),
                                       const SizedBox(
                                         width: AppSpacing.gutterXs,
                                       ),
-                                      Text(
-                                        '~${_guide.caloriesKcal} kcal • ${_guide.portionLabel}',
-                                        style: AppTypography.labelMd(),
+                                      Flexible(
+                                        child: Text(
+                                          '~${_guide.caloriesKcal} kcal • ${_guide.portionLabel}',
+                                          style: AppTypography.labelMd(
+                                            color: p.onSurface,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -175,17 +189,17 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
 
                             // Card 1: The Dos
                             SemanticAccentCard(
-                              backgroundColor: AppColors.primaryTint,
-                              accentColor: AppColors.freshEmerald,
+                              backgroundColor: p.primaryTint,
+                              accentColor: p.primary,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.check_circle,
                                         size: 22,
-                                        color: AppColors.onPrimaryTint,
+                                        color: p.onPrimaryTint,
                                       ),
                                       const SizedBox(
                                         width: AppSpacing.gutterSm,
@@ -194,7 +208,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                         child: Text(
                                           'The Dos (How to make it safer)',
                                           style: AppTypography.titleMd(
-                                            color: AppColors.onPrimaryTint,
+                                            color: p.onPrimaryTint,
                                           ),
                                         ),
                                       ),
@@ -213,7 +227,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                           Text(
                                             '• ',
                                             style: AppTypography.bodyMd(
-                                              color: AppColors.emeraldText,
+                                              color: p.onPrimaryTint,
                                             ).copyWith(
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -222,15 +236,17 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                             child: Text.rich(
                                               TextSpan(
                                                 text: '${tip.boldLead} ',
-                                                style: AppTypography.bodyMd()
-                                                    .copyWith(
+                                                style: AppTypography.bodyMd(
+                                                  color: p.onPrimaryTint,
+                                                ).copyWith(
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                                 children: [
                                                   TextSpan(
                                                     text: tip.detail,
-                                                    style:
-                                                        AppTypography.bodyMd(),
+                                                    style: AppTypography.bodyMd(
+                                                      color: p.onPrimaryTint,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
@@ -247,17 +263,17 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
 
                             // Card 2: The Don'ts
                             SemanticAccentCard(
-                              backgroundColor: AppColors.dangerTint,
-                              accentColor: AppColors.danger,
+                              backgroundColor: p.dangerTint,
+                              accentColor: p.danger,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.warning,
                                         size: 22,
-                                        color: AppColors.onDangerTint,
+                                        color: p.onDangerTint,
                                       ),
                                       const SizedBox(
                                         width: AppSpacing.gutterSm,
@@ -266,7 +282,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                         child: Text(
                                           "The Don'ts (Triggers for ${_guide.conditions.join(' & ')})",
                                           style: AppTypography.titleMd(
-                                            color: AppColors.onDangerTint,
+                                            color: p.onDangerTint,
                                           ),
                                         ),
                                       ),
@@ -285,7 +301,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                           Text(
                                             '• ',
                                             style: AppTypography.bodyMd(
-                                              color: AppColors.onDangerTint,
+                                              color: p.onDangerTint,
                                             ).copyWith(
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -294,15 +310,17 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                             child: Text.rich(
                                               TextSpan(
                                                 text: '${tip.boldLead} ',
-                                                style: AppTypography.bodyMd()
-                                                    .copyWith(
+                                                style: AppTypography.bodyMd(
+                                                  color: p.onDangerTint,
+                                                ).copyWith(
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                                 children: [
                                                   TextSpan(
                                                     text: tip.detail,
-                                                    style:
-                                                        AppTypography.bodyMd(),
+                                                    style: AppTypography.bodyMd(
+                                                      color: p.onDangerTint,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
@@ -319,26 +337,28 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
 
                             // Card 3: Local Smart Swap
                             SafePlateCard(
-                              borderColor: AppColors.freshEmerald,
+                              borderColor: p.primary,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     _guide.smartSwap.savingsLabel,
                                     style: AppTypography.labelMd(
-                                      color: AppColors.emeraldText,
+                                      color: p.accentText,
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   Text(
                                     _guide.smartSwap.title,
-                                    style: AppTypography.titleLg(),
+                                    style: AppTypography.titleLg(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterSm),
                                   Text(
                                     _guide.smartSwap.description,
                                     style: AppTypography.bodyMd(
-                                      color: AppColors.textSecondary,
+                                      color: p.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
@@ -353,7 +373,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               vertical: AppSpacing.gutterXs,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.surfaceVariant,
+                                              color: p.surfaceVariant,
                                               borderRadius:
                                                   BorderRadius.circular(
                                                 AppRadii.full,
@@ -362,8 +382,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                             child: Text(
                                               ing,
                                               style: AppTypography.labelSm(
-                                                color:
-                                                    AppColors.onSurfaceVariant,
+                                                color: p.onSurfaceVariant,
                                               ),
                                             ),
                                           ),
@@ -375,37 +394,32 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
 
-                            // Card 3.5: Ingredients & How to Cook It
+                            // Card 3.5: Ingredients (Separate Card)
                             SafePlateCard(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(
-                                        Icons.restaurant_menu_outlined,
+                                      Icon(
+                                        Icons.shopping_basket_outlined,
                                         size: 20,
-                                        color: AppColors.emeraldText,
+                                        color: p.accentText,
                                       ),
                                       const SizedBox(
                                         width: AppSpacing.gutterSm,
                                       ),
                                       Expanded(
                                         child: Text(
-                                          'Ingredients & How to Cook It',
-                                          style: AppTypography.titleMd(),
+                                          'Ingredients',
+                                          style: AppTypography.titleMd(
+                                            color: p.onSurface,
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
-                                  Text(
-                                    'Ingredients',
-                                    style: AppTypography.labelMd(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.gutterSm),
                                   Wrap(
                                     spacing: AppSpacing.gutterXs,
                                     runSpacing: AppSpacing.gutterXs,
@@ -417,7 +431,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               vertical: AppSpacing.gutterXs,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.primaryTint,
+                                              color: p.primaryTint,
                                               borderRadius:
                                                   BorderRadius.circular(
                                                 AppRadii.full,
@@ -426,21 +440,44 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                             child: Text(
                                               ing,
                                               style: AppTypography.labelSm(
-                                                color: AppColors.onPrimaryTint,
+                                                color: p.onPrimaryTint,
                                               ),
                                             ),
                                           ),
                                         )
                                         .toList(),
                                   ),
-                                  const SizedBox(height: AppSpacing.gutterMd),
-                                  Text(
-                                    'How to Cook It',
-                                    style: AppTypography.labelMd(
-                                      color: AppColors.textSecondary,
-                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.gutterLg),
+
+                            // Card 3.6: How to Cook It (Separate Card, Step-by-Step)
+                            SafePlateCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.soup_kitchen_outlined,
+                                        size: 20,
+                                        color: p.accentText,
+                                      ),
+                                      const SizedBox(
+                                        width: AppSpacing.gutterSm,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          'How to Cook It',
+                                          style: AppTypography.titleMd(
+                                            color: p.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: AppSpacing.gutterSm),
+                                  const SizedBox(height: AppSpacing.gutterMd),
                                   ..._guide.cookingSteps.asMap().entries.map(
                                         (entry) => Padding(
                                           padding: const EdgeInsets.only(
@@ -451,21 +488,20 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Container(
-                                                width: 20,
-                                                height: 20,
+                                                width: 22,
+                                                height: 22,
                                                 margin: const EdgeInsets.only(
-                                                  top: 2,
+                                                  top: 1,
                                                 ),
-                                                decoration: const BoxDecoration(
-                                                  color: AppColors.primaryTint,
+                                                decoration: BoxDecoration(
+                                                  color: p.primaryTint,
                                                   shape: BoxShape.circle,
                                                 ),
                                                 alignment: Alignment.center,
                                                 child: Text(
                                                   '${entry.key + 1}',
                                                   style: AppTypography.labelSm(
-                                                    color:
-                                                        AppColors.onPrimaryTint,
+                                                    color: p.onPrimaryTint,
                                                   ),
                                                 ),
                                               ),
@@ -474,8 +510,13 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               ),
                                               Expanded(
                                                 child: Text(
-                                                  entry.value,
-                                                  style: AppTypography.bodyMd(),
+                                                  entry.value.replaceFirst(
+                                                    RegExp(r'^\d+\.\s*'),
+                                                    '',
+                                                  ),
+                                                  style: AppTypography.bodyMd(
+                                                    color: p.onSurface,
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -494,12 +535,16 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                 children: [
                                   Text(
                                     'Check a Side Dish or Drink',
-                                    style: AppTypography.titleMd(),
+                                    style: AppTypography.titleMd(
+                                      color: p.onSurface,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterXs),
                                   Text(
                                     "Enter a side dish name to see if it's safe or needs moderation.",
-                                    style: AppTypography.bodySm(),
+                                    style: AppTypography.bodySm(
+                                      color: p.textSecondary,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterSm),
                                   Row(
@@ -507,9 +552,12 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                       Expanded(
                                         child: TextField(
                                           controller: _sideDishController,
-                                          style: AppTypography.bodyMd(),
+                                          style: AppTypography.bodyMd(
+                                            color: p.onSurface,
+                                          ),
                                           onSubmitted: (_) => _checkSideDish(),
                                           decoration: safePlateInputDecoration(
+                                            context,
                                             hintText:
                                                 'e.g., Steamed Rice, Buko Juice, Chili Dip',
                                           ),
@@ -521,10 +569,8 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                       ElevatedButton(
                                         onPressed: _checkSideDish,
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              AppColors.freshEmerald,
-                                          foregroundColor:
-                                              AppColors.onFreshEmerald,
+                                          backgroundColor: p.primary,
+                                          foregroundColor: p.onPrimary,
                                           elevation: 0,
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: AppSpacing.gutterLg,
@@ -539,7 +585,7 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                         child: Text(
                                           'Check',
                                           style: AppTypography.labelMd(
-                                            color: AppColors.onFreshEmerald,
+                                            color: p.onPrimary,
                                           ),
                                         ),
                                       ),
@@ -554,8 +600,8 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: _sideDishIsTrigger
-                                            ? AppColors.warningTint
-                                            : AppColors.primaryTint,
+                                            ? p.warningTint
+                                            : p.primaryTint,
                                         borderRadius: BorderRadius.circular(
                                           AppRadii.md,
                                         ),
@@ -567,8 +613,8 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               : 'SAFE TO PAIR: ',
                                           style: AppTypography.bodySm(
                                             color: _sideDishIsTrigger
-                                                ? AppColors.onWarningTint
-                                                : AppColors.onPrimaryTint,
+                                                ? p.onWarningTint
+                                                : p.onPrimaryTint,
                                           ).copyWith(
                                             fontWeight: FontWeight.w700,
                                           ),
@@ -577,8 +623,8 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               text: _sideDishResult,
                                               style: AppTypography.bodySm(
                                                 color: _sideDishIsTrigger
-                                                    ? AppColors.onWarningTint
-                                                    : AppColors.onPrimaryTint,
+                                                    ? p.onWarningTint
+                                                    : p.onPrimaryTint,
                                               ),
                                             ),
                                           ],
@@ -596,10 +642,10 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
 
                     // Bottom Action Bar
                     Container(
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
+                      decoration: BoxDecoration(
+                        color: p.surface,
                         border: Border(
-                          top: BorderSide(color: AppColors.outline),
+                          top: BorderSide(color: p.outline),
                         ),
                       ),
                       padding: const EdgeInsets.symmetric(
@@ -630,11 +676,14 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                               onPressed: () {
                                 widget.state.saveGuideOffline(_guide);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
                                       'Guide saved offline to your library.',
+                                      style: AppTypography.bodyMd(
+                                        color: p.onPrimaryTint,
+                                      ),
                                     ),
-                                    backgroundColor: AppColors.onPrimaryTint,
+                                    backgroundColor: p.primaryTint,
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );

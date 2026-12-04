@@ -44,6 +44,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return ListenableBuilder(
       listenable: widget.state,
       builder: (context, _) {
@@ -58,11 +59,168 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Profile & Settings', style: AppTypography.headlineLg()),
+                Text(
+                  'Profile & Settings',
+                  style: AppTypography.headlineLg(color: p.onBackground),
+                ),
                 const SizedBox(height: AppSpacing.gutterXs),
                 Text(
                   'All data is stored locally on your phone.',
-                  style: AppTypography.bodySm(),
+                  style: AppTypography.bodySm(color: p.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+
+                // Card 0: Appearance & Themes (5 Accessible Themes)
+                SafePlateCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Appearance & Theme',
+                        style: AppTypography.titleMd(color: p.onSurface),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      Text(
+                        'Choose from 5 readable light, dark, and high-contrast themes.',
+                        style: AppTypography.bodySm(color: p.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterMd),
+                      Wrap(
+                        spacing: AppSpacing.gutterSm,
+                        runSpacing: AppSpacing.gutterSm,
+                        children: SafePlateThemeMode.values.map((mode) {
+                          final preview = SafePlatePalette.ofMode(mode);
+                          final selected = widget.state.themeMode == mode;
+                          return Material(
+                            color: selected ? p.primaryTint : p.background,
+                            borderRadius: BorderRadius.circular(AppRadii.md),
+                            child: InkWell(
+                              onTap: () => widget.state.setThemeMode(mode),
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                              child: Container(
+                                width: 156,
+                                padding: const EdgeInsets.all(
+                                  AppSpacing.gutterMd,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.md,
+                                  ),
+                                  border: Border.all(
+                                    color: selected ? p.primary : p.outline,
+                                    width: selected ? 1.5 : 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        color: preview.background,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: preview.primary,
+                                          width: 4,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.gutterSm),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            mode.label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.labelMd(
+                                              color: selected
+                                                  ? p.onPrimaryTint
+                                                  : p.onSurface,
+                                            ),
+                                          ),
+                                          Text(
+                                            mode.subtitle,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.bodySm(
+                                              color: selected
+                                                  ? p.onPrimaryTint
+                                                  : p.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      Divider(height: 28, color: p.outline),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Text Size (Near-Sighted)',
+                              style: AppTypography.labelMd(color: p.onSurface),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.gutterSm,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: p.primaryTint,
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.full,
+                              ),
+                            ),
+                            child: Text(
+                              '${(widget.state.textScale * 100).round()}%',
+                              style: AppTypography.labelSm(
+                                color: p.onPrimaryTint,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      Row(
+                        children: [
+                          Text(
+                            'A',
+                            style: AppTypography.bodySm(color: p.textSecondary),
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: widget.state.textScale,
+                              min: 1.0,
+                              max: 1.5,
+                              divisions: 5,
+                              label:
+                                  '${(widget.state.textScale * 100).round()}%',
+                              onChanged: widget.state.setTextScale,
+                            ),
+                          ),
+                          Text(
+                            'A',
+                            style: AppTypography.titleLg(color: p.onSurface),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Preview: Easy-to-read food Dos & Don\'ts.',
+                        style: AppTypography.bodySm(color: p.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.gutterLg),
 
@@ -73,13 +231,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     children: [
                       Text(
                         'Health & Diet Preferences',
-                        style: AppTypography.titleMd(),
+                        style: AppTypography.titleMd(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterLg),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Age', style: AppTypography.labelMd()),
+                          Text(
+                            'Age',
+                            style: AppTypography.labelMd(color: p.onSurface),
+                          ),
                           SizedBox(
                             width: 96,
                             child: TextField(
@@ -90,8 +251,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 final parsed = int.tryParse(v.trim());
                                 if (parsed != null) widget.state.setAge(parsed);
                               },
-                              style: AppTypography.bodyMd(),
+                              style: AppTypography.bodyMd(color: p.onSurface),
                               decoration: safePlateInputDecoration(
+                                context,
                                 hintText: '23',
                               ).copyWith(
                                 contentPadding: const EdgeInsets.symmetric(
@@ -103,7 +265,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           ),
                         ],
                       ),
-                      const Divider(height: 28, color: AppColors.outline),
+                      Divider(height: 28, color: p.outline),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -111,7 +273,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           Expanded(
                             child: Text(
                               'Active Conditions',
-                              style: AppTypography.labelMd(),
+                              style: AppTypography.labelMd(color: p.onSurface),
                             ),
                           ),
                           const SizedBox(width: AppSpacing.gutterSm),
@@ -119,7 +281,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             child: Text(
                               'Slide left to remove',
                               textAlign: TextAlign.right,
-                              style: AppTypography.bodySm(),
+                              style: AppTypography.bodySm(
+                                color: p.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -132,7 +296,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           ),
                           child: Text(
                             'No active conditions. Add one below.',
-                            style: AppTypography.bodySm(),
+                            style: AppTypography.bodySm(color: p.textSecondary),
                           ),
                         )
                       else
@@ -165,10 +329,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: AppSpacing.gutterLg,
                                   ),
-                                  color: AppColors.dangerTint,
-                                  child: const Icon(
+                                  color: p.dangerTint,
+                                  child: Icon(
                                     Icons.delete_outline,
-                                    color: AppColors.onDangerTint,
+                                    color: p.onDangerTint,
                                     size: 20,
                                   ),
                                 ),
@@ -179,12 +343,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                     vertical: AppSpacing.gutterSm,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.background,
+                                    color: p.background,
                                     borderRadius:
                                         BorderRadius.circular(AppRadii.md),
-                                    border: Border.all(
-                                      color: AppColors.outline,
-                                    ),
+                                    border: Border.all(color: p.outline),
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
@@ -193,13 +355,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                       Expanded(
                                         child: Text(
                                           condition,
-                                          style: AppTypography.bodyMd(),
+                                          style: AppTypography.bodyMd(
+                                            color: p.onSurface,
+                                          ),
                                         ),
                                       ),
-                                      const Icon(
+                                      Icon(
                                         Icons.swipe_left_outlined,
                                         size: 16,
-                                        color: AppColors.textSecondary,
+                                        color: p.textSecondary,
                                       ),
                                     ],
                                   ),
@@ -214,8 +378,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           Expanded(
                             child: TextField(
                               controller: _customCondController,
-                              style: AppTypography.bodyMd(),
+                              style: AppTypography.bodyMd(color: p.onSurface),
                               decoration: safePlateInputDecoration(
+                                context,
                                 hintText: 'Add other condition (e.g., Gout)',
                               ),
                             ),
@@ -236,23 +401,29 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           ),
                         ],
                       ),
-                      const Divider(height: 28, color: AppColors.outline),
+                      Divider(height: 28, color: p.outline),
 
                       Text(
                         'Vegetable Preference',
-                        style: AppTypography.labelMd(),
+                        style: AppTypography.labelMd(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       DropdownButtonFormField<VeggiePreference>(
                         initialValue: widget.state.veggiePreference,
-                        decoration: safePlateInputDecoration(hintText: ''),
-                        dropdownColor: AppColors.surface,
-                        style: AppTypography.bodyMd(),
+                        decoration:
+                            safePlateInputDecoration(context, hintText: ''),
+                        dropdownColor: p.surface,
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         items: VeggiePreference.values
                             .map(
                               (pref) => DropdownMenuItem(
                                 value: pref,
-                                child: Text(pref.dropdownLabel),
+                                child: Text(
+                                  pref.dropdownLabel,
+                                  style: AppTypography.bodyMd(
+                                    color: p.onSurface,
+                                  ),
+                                ),
                               ),
                             )
                             .toList(),
@@ -262,19 +433,23 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           }
                         },
                       ),
-                      const Divider(height: 28, color: AppColors.outline),
+                      Divider(height: 28, color: p.outline),
 
-                      Text('Location', style: AppTypography.labelMd()),
+                      Text(
+                        'Location',
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       TextField(
                         controller: _locationController,
                         onChanged: widget.state.setLocation,
-                        style: AppTypography.bodyMd(),
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         decoration: safePlateInputDecoration(
+                          context,
                           hintText: 'City, Province, Country',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.location_on_outlined,
-                            color: AppColors.emeraldText,
+                            color: p.accentText,
                             size: 18,
                           ),
                         ),
@@ -295,7 +470,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           Expanded(
                             child: Text(
                               'Gemini API Configuration',
-                              style: AppTypography.titleMd(),
+                              style: AppTypography.titleMd(color: p.onSurface),
                             ),
                           ),
                           _ConnectivityStatusPill(
@@ -305,7 +480,10 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
-                      Text('Gemini API Key', style: AppTypography.labelMd()),
+                      Text(
+                        'Gemini API Key',
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       Row(
                         children: [
@@ -314,8 +492,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                               controller: _apiKeyController,
                               obscureText: true,
                               onChanged: widget.state.setApiKey,
-                              style: AppTypography.bodyMd(),
+                              style: AppTypography.bodyMd(color: p.onSurface),
                               decoration: safePlateInputDecoration(
+                                context,
                                 hintText: 'AIzaSy...',
                               ),
                             ),
@@ -342,12 +521,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                               : (online
                                                   ? 'Online & Gemini API key format verified.'
                                                   : 'Device is offline — key saved locally for when you reconnect.'),
+                                          style: AppTypography.bodyMd(
+                                            color: !hasKey
+                                                ? p.onDangerTint
+                                                : (online
+                                                    ? p.onPrimaryTint
+                                                    : p.onWarningTint),
+                                          ),
                                         ),
                                         backgroundColor: !hasKey
-                                            ? AppColors.onDangerTint
+                                            ? p.dangerTint
                                             : (online
-                                                ? AppColors.onPrimaryTint
-                                                : AppColors.onWarningTint),
+                                                ? p.primaryTint
+                                                : p.warningTint),
                                         behavior: SnackBarBehavior.floating,
                                       ),
                                     );
@@ -356,14 +542,18 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
-                      Text('Model Selector', style: AppTypography.labelMd()),
+                      Text(
+                        'Model Selector',
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
                       const SizedBox(height: AppSpacing.gutterXs),
                       DropdownButtonFormField<String>(
                         initialValue: widget.state.selectedModel,
                         isExpanded: true,
-                        decoration: safePlateInputDecoration(hintText: ''),
-                        dropdownColor: AppColors.surface,
-                        style: AppTypography.bodyMd(),
+                        decoration:
+                            safePlateInputDecoration(context, hintText: ''),
+                        dropdownColor: p.surface,
+                        style: AppTypography.bodyMd(color: p.onSurface),
                         items: _models
                             .map(
                               (m) => DropdownMenuItem(
@@ -371,6 +561,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 child: Text(
                                   m,
                                   overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.bodyMd(
+                                    color: p.onSurface,
+                                  ),
                                 ),
                               ),
                             )
@@ -391,7 +584,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     children: [
                       Text(
                         'Local Storage Controls',
-                        style: AppTypography.titleMd(),
+                        style: AppTypography.titleMd(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterSm),
                       InkWell(
@@ -414,14 +607,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Export Saved Guides (JSON)',
-                                style: AppTypography.labelLg(),
+                              Expanded(
+                                child: Text(
+                                  'Export Saved Guides (JSON)',
+                                  style: AppTypography.labelLg(
+                                    color: p.onSurface,
+                                  ),
+                                ),
                               ),
-                              const Icon(
+                              const SizedBox(width: AppSpacing.gutterSm),
+                              Icon(
                                 Icons.download_outlined,
                                 size: 20,
-                                color: AppColors.textSecondary,
+                                color: p.textSecondary,
                               ),
                             ],
                           ),
@@ -429,15 +627,20 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.gutterSm),
                       Material(
-                        color: AppColors.dangerTint,
+                        color: p.dangerTint,
                         borderRadius: BorderRadius.circular(AppRadii.md),
                         child: InkWell(
                           onTap: () {
                             widget.state.clearSavedHistory();
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Local guide history cleared.'),
-                                backgroundColor: AppColors.onDangerTint,
+                              SnackBar(
+                                content: Text(
+                                  'Local guide history cleared.',
+                                  style: AppTypography.bodyMd(
+                                    color: p.onDangerTint,
+                                  ),
+                                ),
+                                backgroundColor: p.dangerTint,
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );
@@ -451,16 +654,19 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  'Clear Local History',
-                                  style: AppTypography.labelLg(
-                                    color: AppColors.onDangerTint,
+                                Expanded(
+                                  child: Text(
+                                    'Clear Local History',
+                                    style: AppTypography.labelLg(
+                                      color: p.onDangerTint,
+                                    ),
                                   ),
                                 ),
-                                const Icon(
+                                const SizedBox(width: AppSpacing.gutterSm),
+                                Icon(
                                   Icons.delete_outline,
                                   size: 20,
-                                  color: AppColors.onDangerTint,
+                                  color: p.onDangerTint,
                                 ),
                               ],
                             ),
@@ -490,6 +696,7 @@ class _ConnectivityStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final Color bg;
     final Color fg;
     final Color dot;
@@ -497,19 +704,19 @@ class _ConnectivityStatusPill extends StatelessWidget {
 
     switch (status) {
       case ConnectivityStatus.online:
-        bg = AppColors.primaryTint;
-        fg = AppColors.onPrimaryTint;
-        dot = AppColors.freshEmerald;
+        bg = p.primaryTint;
+        fg = p.onPrimaryTint;
+        dot = p.primary;
         label = 'Online';
       case ConnectivityStatus.offline:
-        bg = AppColors.warningTint;
-        fg = AppColors.onWarningTint;
-        dot = AppColors.warning;
+        bg = p.warningTint;
+        fg = p.onWarningTint;
+        dot = p.warning;
         label = 'Offline';
       case ConnectivityStatus.checking:
-        bg = AppColors.surfaceVariant;
-        fg = AppColors.onSurfaceVariant;
-        dot = AppColors.textSecondary;
+        bg = p.surfaceVariant;
+        fg = p.onSurfaceVariant;
+        dot = p.textSecondary;
         label = 'Checking...';
     }
 
