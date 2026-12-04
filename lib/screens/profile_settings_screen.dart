@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/safeplate_models.dart';
 import '../state/safeplate_state.dart';
@@ -18,6 +19,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   late final TextEditingController _customCondController;
   late final TextEditingController _locationController;
   late final TextEditingController _apiKeyController;
+  Timer? _undoSnackTimer;
 
   static const _models = [
     'Gemini 2.5 Flash (Fast & Free-Tier Friendly)',
@@ -35,6 +37,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   @override
   void dispose() {
+    _undoSnackTimer?.cancel();
     _ageController.dispose();
     _customCondController.dispose();
     _locationController.dispose();
@@ -312,9 +315,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 direction: DismissDirection.endToStart,
                                 onDismissed: (_) {
                                   widget.state.removeCondition(condition);
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  messenger.clearSnackBars();
+                                  final controller = messenger.showSnackBar(
                                     SnackBar(
                                       content: Text('Removed $condition'),
+                                      duration: const Duration(seconds: 10),
                                       behavior: SnackBarBehavior.floating,
                                       action: SnackBarAction(
                                         label: 'Undo',
@@ -322,6 +329,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                             .toggleCondition(condition, true),
                                       ),
                                     ),
+                                  );
+                                  _undoSnackTimer?.cancel();
+                                  _undoSnackTimer = Timer(
+                                    const Duration(seconds: 10),
+                                    controller.close,
                                   );
                                 },
                                 background: Container(
