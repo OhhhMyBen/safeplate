@@ -105,24 +105,109 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       const Divider(height: 28, color: AppColors.outline),
 
-                      Text('Active Conditions', style: AppTypography.labelMd()),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Active Conditions',
+                              style: AppTypography.labelMd(),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.gutterSm),
+                          Flexible(
+                            child: Text(
+                              'Slide left to remove',
+                              textAlign: TextAlign.right,
+                              style: AppTypography.bodySm(),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: AppSpacing.gutterSm),
-                      ...widget.state.conditions.entries.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(entry.key, style: AppTypography.bodyMd()),
-                              Checkbox(
-                                value: entry.value,
-                                onChanged: (val) => widget.state
-                                    .toggleCondition(entry.key, val),
+                      if (widget.state.activeConditions.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.gutterSm,
+                          ),
+                          child: Text(
+                            'No active conditions. Add one below.',
+                            style: AppTypography.bodySm(),
+                          ),
+                        )
+                      else
+                        ...widget.state.activeConditions.map(
+                          (condition) => Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.gutterXs,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppRadii.md),
+                              child: Dismissible(
+                                key: ValueKey('active-cond-$condition'),
+                                direction: DismissDirection.endToStart,
+                                onDismissed: (_) {
+                                  widget.state.removeCondition(condition);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Removed $condition'),
+                                      behavior: SnackBarBehavior.floating,
+                                      action: SnackBarAction(
+                                        label: 'Undo',
+                                        onPressed: () => widget.state
+                                            .toggleCondition(condition, true),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                background: Container(
+                                  alignment: Alignment.centerRight,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.gutterLg,
+                                  ),
+                                  color: AppColors.dangerTint,
+                                  child: const Icon(
+                                    Icons.delete_outline,
+                                    color: AppColors.onDangerTint,
+                                    size: 20,
+                                  ),
+                                ),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.gutterMd,
+                                    vertical: AppSpacing.gutterSm,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.background,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadii.md),
+                                    border: Border.all(
+                                      color: AppColors.outline,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          condition,
+                                          style: AppTypography.bodyMd(),
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.swipe_left_outlined,
+                                        size: 16,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: AppSpacing.gutterSm),
                       Row(
                         children: [

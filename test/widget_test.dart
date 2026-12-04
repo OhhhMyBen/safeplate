@@ -58,5 +58,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile & Settings'), findsOneWidget);
     expect(find.text('Gemini API Configuration'), findsOneWidget);
+
+    // Slide to delete an active condition (no checkbox)
+    expect(find.text('Acidic / GERD'), findsOneWidget);
+    await tester.drag(find.text('Acidic / GERD'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Acidic / GERD'), findsNothing);
   });
 }

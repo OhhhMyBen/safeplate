@@ -477,6 +477,13 @@ class SafePlateState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void removeCondition(String condition) {
+    if (_conditions.containsKey(condition)) {
+      _conditions[condition] = false;
+      notifyListeners();
+    }
+  }
+
   void addCustomCondition(String condition) {
     final trimmed = condition.trim();
     if (trimmed.isEmpty) return;
