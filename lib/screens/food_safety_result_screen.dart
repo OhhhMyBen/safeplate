@@ -375,6 +375,118 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
 
+                            // Card 3.5: Ingredients & How to Cook It
+                            SafePlateCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.restaurant_menu_outlined,
+                                        size: 20,
+                                        color: AppColors.emeraldText,
+                                      ),
+                                      const SizedBox(
+                                        width: AppSpacing.gutterSm,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          'Ingredients & How to Cook It',
+                                          style: AppTypography.titleMd(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterMd),
+                                  Text(
+                                    'Ingredients',
+                                    style: AppTypography.labelMd(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterSm),
+                                  Wrap(
+                                    spacing: AppSpacing.gutterXs,
+                                    runSpacing: AppSpacing.gutterXs,
+                                    children: _guide.ingredients
+                                        .map(
+                                          (ing) => Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.gutterSm,
+                                              vertical: AppSpacing.gutterXs,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryTint,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                AppRadii.full,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              ing,
+                                              style: AppTypography.labelSm(
+                                                color: AppColors.onPrimaryTint,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterMd),
+                                  Text(
+                                    'How to Cook It',
+                                    style: AppTypography.labelMd(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterSm),
+                                  ..._guide.cookingSteps.asMap().entries.map(
+                                        (entry) => Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: AppSpacing.gutterSm,
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                width: 20,
+                                                height: 20,
+                                                margin: const EdgeInsets.only(
+                                                  top: 2,
+                                                ),
+                                                decoration: const BoxDecoration(
+                                                  color: AppColors.primaryTint,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  '${entry.key + 1}',
+                                                  style: AppTypography.labelSm(
+                                                    color:
+                                                        AppColors.onPrimaryTint,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpacing.gutterSm,
+                                              ),
+                                              Expanded(
+                                                child: Text(
+                                                  entry.value,
+                                                  style: AppTypography.bodyMd(),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.gutterLg),
+
                             // Card 4: Check a Side Dish
                             SafePlateCard(
                               child: Column(

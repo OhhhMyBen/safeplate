@@ -42,6 +42,9 @@ void main() {
 
     expect(find.text('Food Safety Result'), findsOneWidget);
     expect(find.text('The Dos (How to make it safer)'), findsOneWidget);
+    expect(find.text('Ingredients & How to Cook It'), findsOneWidget);
+    expect(find.text('Ingredients'), findsOneWidget);
+    expect(find.text('How to Cook It'), findsOneWidget);
     expect(find.text('Save Guide Offline'), findsOneWidget);
 
     // Navigate back and switch bottom tabs
@@ -73,11 +76,17 @@ void main() {
     expect(find.text('Online'), findsOneWidget);
 
     // Slide to delete an active condition (no checkbox)
+    expect(find.text('UTI'), findsOneWidget);
+    await tester.ensureVisible(find.text('UTI'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('UTI'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('UTI'), findsNothing);
+
+    // Verify Condition Care Guide no longer shows deleted UTI
+    await tester.tap(find.text('Condition Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('UTI'), findsNothing);
     expect(find.text('Acidic / GERD'), findsOneWidget);
-    await tester.ensureVisible(find.text('Acidic / GERD'));
-    await tester.pumpAndSettle();
-    await tester.drag(find.text('Acidic / GERD'), const Offset(-400, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('Acidic / GERD'), findsNothing);
   });
 }

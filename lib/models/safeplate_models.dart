@@ -86,6 +86,8 @@ class FoodSafetyGuide {
     required this.dos,
     required this.donts,
     required this.smartSwap,
+    required this.ingredients,
+    required this.cookingSteps,
     this.isBookmarked = false,
   });
 
@@ -99,6 +101,8 @@ class FoodSafetyGuide {
   final List<FoodTipItem> dos;
   final List<FoodTipItem> donts;
   final LocalSmartSwap smartSwap;
+  final List<String> ingredients;
+  final List<String> cookingSteps;
   final bool isBookmarked;
 
   FoodSafetyGuide copyWith({bool? isBookmarked}) {
@@ -113,6 +117,8 @@ class FoodSafetyGuide {
       dos: dos,
       donts: donts,
       smartSwap: smartSwap,
+      ingredients: ingredients,
+      cookingSteps: cookingSteps,
       isBookmarked: isBookmarked ?? this.isBookmarked,
     );
   }
@@ -170,6 +176,7 @@ class KitchenRecipeResult {
     required this.badgeLabel,
     required this.caloriesLabel,
     required this.title,
+    required this.ingredients,
     required this.steps,
     required this.missingItems,
   });
@@ -177,6 +184,7 @@ class KitchenRecipeResult {
   final String badgeLabel;
   final String caloriesLabel;
   final String title;
+  final List<String> ingredients;
   final List<String> steps;
   final List<String> missingItems;
 }

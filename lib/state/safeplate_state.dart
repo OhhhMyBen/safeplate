@@ -82,6 +82,18 @@ class SafePlateState extends ChangeNotifier {
           'Calamansi-free soy glaze',
         ],
       ),
+      ingredients: [
+        '180g skinless chicken breast',
+        '2 cloves crushed garlic',
+        '1 cup steamed white rice',
+        '1 tsp mild soy glaze (no calamansi)',
+        'Pinch of sea salt',
+      ],
+      cookingSteps: [
+        'Pat chicken breast dry and rub with crushed garlic and a pinch of salt.',
+        'Grill or pan-sear with a splash of water for 5–6 minutes per side until cooked through without charring.',
+        'Brush lightly with calamansi-free soy glaze and serve over warm steamed white rice.',
+      ],
     ),
     const FoodSafetyGuide(
       id: 'guide-2',
@@ -133,6 +145,18 @@ class SafePlateState extends ChangeNotifier {
           'Calamansi-free soy glaze',
         ],
       ),
+      ingredients: [
+        '180g skinless chicken breast',
+        '2 cloves garlic, minced',
+        '1 cup plain steamed white rice',
+        '1 tbsp water for pan-steaming',
+        '1 glass plain drinking water',
+      ],
+      cookingSteps: [
+        'Remove any skin and visible fat from the chicken breast, then season lightly with garlic and a pinch of salt.',
+        'Pan-grill or steam over medium-low heat with 1 tbsp water for 6–8 minutes until tender and oil-free.',
+        'Serve with plain steamed rice and pair with plain water instead of iced coffee.',
+      ],
     ),
     const FoodSafetyGuide(
       id: 'guide-3',
@@ -175,6 +199,18 @@ class SafePlateState extends ChangeNotifier {
           'Mild sea salt',
         ],
       ),
+      ingredients: [
+        '150g lean pork tenderloin, cubed',
+        '2 slices fresh ginger',
+        '2 cups water',
+        '1 cup steamed white rice',
+        'Pinch of sea salt',
+      ],
+      cookingSteps: [
+        'Simmer lean pork cubes in 2 cups water with fresh ginger for 20–25 minutes, skimming any surface foam.',
+        'Season lightly with sea salt—skip tamarind mix, vinegar, and chili.',
+        'Serve warm broth and tender pork alongside steamed white rice.',
+      ],
     ),
   ];
 
@@ -347,6 +383,13 @@ class SafePlateState extends ChangeNotifier {
     badgeLabel: '100% CONDITION SAFE',
     caloriesLabel: '~440 kcal',
     title: 'Steamed Garlic Chicken & Egg Rice Bowl',
+    ingredients: [
+      '150g skinless chicken breast',
+      '2 cloves crushed garlic',
+      '1 large chicken egg',
+      '1 cup warm white rice',
+      'Pinch of salt & splash of water',
+    ],
     steps: [
       'Slice skinless chicken breast into strips and rub lightly with crushed garlic and a pinch of salt.',
       'Steam or pan-poach chicken with a splash of water for 8 minutes until tender and oil-free.',
@@ -435,9 +478,15 @@ class SafePlateState extends ChangeNotifier {
   PortionSize get selectedPortion => _selectedPortion;
   List<FoodSafetyGuide> get savedGuides => List.unmodifiable(_savedGuides);
   String get selectedCareCondition => _selectedCareCondition;
-  List<String> get careConditionTabs => _careGuides.keys.toList();
-  ConditionCareData get currentCareGuide =>
-      _careGuides[_selectedCareCondition] ?? _careGuides.values.first;
+  List<String> get careConditionTabs => activeConditions;
+  ConditionCareData? get currentCareGuide {
+    final active = activeConditions;
+    if (active.isEmpty) return null;
+    final key = active.contains(_selectedCareCondition)
+        ? _selectedCareCondition
+        : active.first;
+    return _careGuides[key] ?? _buildFallbackCareGuide(key);
+  }
   List<String> get kitchenIngredients =>
       List.unmodifiable(_kitchenIngredients);
   KitchenRecipeResult get currentKitchenRecipe => _currentKitchenRecipe;
@@ -510,15 +559,60 @@ class SafePlateState extends ChangeNotifier {
     }
   }
 
+  void _syncSelectedCareCondition() {
+    final active = activeConditions;
+    if (active.isEmpty) {
+      _selectedCareCondition = '';
+    } else if (!active.contains(_selectedCareCondition)) {
+      _selectedCareCondition = active.first;
+    }
+  }
+
+  ConditionCareData _buildFallbackCareGuide(String condition) {
+    return ConditionCareData(
+      conditionName: condition,
+      dos: const [
+        GuideLineItem(
+          icon: Icons.water_drop_outlined,
+          text: 'Plain water & gentle, minimally seasoned whole foods',
+        ),
+        GuideLineItem(
+          icon: Icons.rice_bowl_outlined,
+          text: 'Steamed rice, lean chicken, or fresh local fish',
+        ),
+      ],
+      donts: const [
+        GuideLineItem(
+          icon: Icons.warning_amber_outlined,
+          text: 'Highly processed salty meats, sodas & heavy spices',
+        ),
+      ],
+      recoveryHabits: const [
+        GuideLineItem(
+          icon: Icons.schedule_outlined,
+          text: 'Keep regular meal times and stay well-hydrated',
+        ),
+      ],
+      redFlagIntro:
+          'Always consult a healthcare professional if symptoms worsen:',
+      redFlags: const [
+        'Persistent fever, severe pain, or dizziness',
+        'Inability to keep fluids down',
+      ],
+    );
+  }
+
   void toggleCondition(String condition, [bool? value]) {
     final current = _conditions[condition] ?? false;
     _conditions[condition] = value ?? !current;
+    _syncSelectedCareCondition();
     notifyListeners();
   }
 
   void removeCondition(String condition) {
     if (_conditions.containsKey(condition)) {
       _conditions[condition] = false;
+      _syncSelectedCareCondition();
       notifyListeners();
     }
   }
@@ -529,38 +623,9 @@ class SafePlateState extends ChangeNotifier {
     _conditions[trimmed] = true;
     _careGuides.putIfAbsent(
       trimmed,
-      () => ConditionCareData(
-        conditionName: trimmed,
-        dos: const [
-          GuideLineItem(
-            icon: Icons.water_drop_outlined,
-            text: 'Plain water & gentle, minimally seasoned whole foods',
-          ),
-          GuideLineItem(
-            icon: Icons.rice_bowl_outlined,
-            text: 'Steamed rice, lean chicken, or fresh local fish',
-          ),
-        ],
-        donts: const [
-          GuideLineItem(
-            icon: Icons.warning_amber_outlined,
-            text: 'Highly processed salty meats, sodas & heavy spices',
-          ),
-        ],
-        recoveryHabits: const [
-          GuideLineItem(
-            icon: Icons.schedule_outlined,
-            text: 'Keep regular meal times and stay well-hydrated',
-          ),
-        ],
-        redFlagIntro:
-            'Always consult a healthcare professional if symptoms worsen:',
-        redFlags: const [
-          'Persistent fever, severe pain, or dizziness',
-          'Inability to keep fluids down',
-        ],
-      ),
+      () => _buildFallbackCareGuide(trimmed),
     );
+    _syncSelectedCareCondition();
     notifyListeners();
   }
 
@@ -597,7 +662,7 @@ class SafePlateState extends ChangeNotifier {
   }
 
   void selectCareCondition(String condition) {
-    if (_careGuides.containsKey(condition)) {
+    if (activeConditions.contains(condition)) {
       _selectedCareCondition = condition;
       notifyListeners();
     }
@@ -711,6 +776,32 @@ class SafePlateState extends ChangeNotifier {
           'Calamansi-free soy glaze',
         ],
       ),
+      ingredients: hasTrigger
+          ? const [
+              '180g skinless chicken breast',
+              '2 cloves crushed garlic',
+              '1 cup steamed white rice',
+              '1 tbsp water for pan-steaming',
+              'Pinch of sea salt (no chili/citrus)',
+            ]
+          : [
+              '180g $cleanDish (lean cut)',
+              '2 cloves garlic',
+              '1 cup steamed white rice',
+              '1 glass plain drinking water',
+            ],
+      cookingSteps: hasTrigger
+          ? const [
+              'Trim visible fat and remove crispy skin or heavy breading before cooking.',
+              'Season lightly with crushed garlic and a pinch of salt—skip chili, vinegar, and calamansi.',
+              'Steam, boil, or lightly grill with a splash of water for 6–8 minutes until tender and oil-free.',
+              'Serve with warm steamed white rice and a glass of plain water.',
+            ]
+          : [
+              'Prepare $cleanDish using gentle heat—steam, boil, or lightly grill without deep-frying.',
+              'Season mildly with garlic or ginger, avoiding acidic dips and excess salt.',
+              'Plate with warm steamed rice and sip plain water alongside your meal.',
+            ],
     );
 
     return newGuide;
@@ -774,6 +865,13 @@ class SafePlateState extends ChangeNotifier {
         badgeLabel: '100% CONDITION SAFE',
         caloriesLabel: '~360 kcal',
         title: 'Steamed Ginger Fish & Rice Plate',
+        ingredients: const [
+          '180g fresh bangus or tilapia fillet',
+          '2 cloves crushed garlic',
+          '2 slices fresh ginger',
+          '1 cup warm white rice',
+          'Pinch of sea salt',
+        ],
         steps: [
           'Season fresh fish fillet lightly with crushed garlic and a pinch of salt.',
           'Steam for 7–9 minutes until flaky, keeping it completely oil-free.',
@@ -786,6 +884,11 @@ class SafePlateState extends ChangeNotifier {
         badgeLabel: '100% CONDITION SAFE',
         caloriesLabel: '~440 kcal',
         title: 'Steamed Garlic Chicken & Egg Rice Bowl',
+        ingredients: [
+          ...items,
+          'Pinch of sea salt',
+          'Splash of water',
+        ],
         steps: [
           'Slice skinless chicken breast into strips and rub lightly with crushed garlic and a pinch of salt.',
           'Steam or pan-poach chicken with a splash of water for 8 minutes until tender and oil-free.',
@@ -798,6 +901,11 @@ class SafePlateState extends ChangeNotifier {
         badgeLabel: '100% CONDITION SAFE',
         caloriesLabel: '~370 kcal',
         title: 'Poached ${items.first} & Warm Rice Bowl',
+        ingredients: [
+          ...items,
+          '1 cup water',
+          'Pinch of sea salt',
+        ],
         steps: [
           'Prepare ${items.take(2).join(' and ')} with a light pinch of salt and no chili or citrus.',
           'Simmer gently in water for 8–10 minutes to keep fats low and digestion easy.',

@@ -294,6 +294,48 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                     style: AppTypography.titleLg(),
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
+                                  Text(
+                                    'Ingredients',
+                                    style: AppTypography.labelMd(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterXs),
+                                  Wrap(
+                                    spacing: AppSpacing.gutterXs,
+                                    runSpacing: AppSpacing.gutterXs,
+                                    children: recipe.ingredients
+                                        .map(
+                                          (ing) => Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.gutterSm,
+                                              vertical: AppSpacing.gutterXs,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryTint,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                AppRadii.full,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              ing,
+                                              style: AppTypography.labelSm(
+                                                color: AppColors.onPrimaryTint,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterMd),
+                                  Text(
+                                    'How to Cook It',
+                                    style: AppTypography.labelMd(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterSm),
                                   ...recipe.steps.asMap().entries.map(
                                         (entry) => Padding(
                                           padding: const EdgeInsets.only(
