@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/safeplate_models.dart';
 import '../services/connectivity_probe.dart';
 import '../theme/safeplate_theme.dart';
@@ -22,6 +23,14 @@ class SafePlateState extends ChangeNotifier {
   SafePlateThemeMode _themeMode = SafePlateThemeMode.emeraldLight;
   double _textScale = 1.0;
 
+  static const String _keyHasCompletedSetup = 'safeplate_has_completed_setup';
+  static const String _keyApiKey = 'safeplate_gemini_api_key';
+  static const String _keyAge = 'safeplate_user_age';
+  static const String _keyLocation = 'safeplate_user_location';
+  static const String _keyVeggiePreference = 'safeplate_veggie_preference';
+  static const String _keyThemeMode = 'safeplate_theme_mode';
+  static const String _keyTextScale = 'safeplate_text_scale';
+
   // Profile & Preferences
   int _age = 23;
   final Map<String, bool> _conditions = {
@@ -32,7 +41,7 @@ class SafePlateState extends ChangeNotifier {
   };
   VeggiePreference _veggiePreference = VeggiePreference.noVeggies;
   String _location = 'Virac, Catanduanes, Philippines';
-  String _apiKey = 'AIzaSyDemoKeySafePlate123';
+  String _apiKey = '';
   String _selectedModel = 'Gemini 2.5 Flash (Fast & Free-Tier Friendly)';
 
   // Hydration
@@ -661,6 +670,50 @@ class SafePlateState extends ChangeNotifier {
   }
 
   // Actions
+  Future<void> loadFromPreferences() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _hasCompletedSetup = prefs.getBool(_keyHasCompletedSetup) ?? false;
+      _apiKey = prefs.getString(_keyApiKey) ?? '';
+      final savedAge = prefs.getInt(_keyAge);
+      if (savedAge != null && savedAge > 0 && savedAge < 130) {
+        _age = savedAge;
+      }
+      final savedLoc = prefs.getString(_keyLocation);
+      if (savedLoc != null && savedLoc.trim().isNotEmpty) {
+        _location = savedLoc;
+      }
+      final savedVeggieIdx = prefs.getInt(_keyVeggiePreference);
+      if (savedVeggieIdx != null &&
+          savedVeggieIdx >= 0 &&
+          savedVeggieIdx < VeggiePreference.values.length) {
+        _veggiePreference = VeggiePreference.values[savedVeggieIdx];
+      }
+      final savedThemeIdx = prefs.getInt(_keyThemeMode);
+      if (savedThemeIdx != null &&
+          savedThemeIdx >= 0 &&
+          savedThemeIdx < SafePlateThemeMode.values.length) {
+        _themeMode = SafePlateThemeMode.values[savedThemeIdx];
+      }
+      final savedScale = prefs.getDouble(_keyTextScale);
+      if (savedScale != null) {
+        _textScale = savedScale.clamp(1.0, 1.5);
+      }
+      notifyListeners();
+    } catch (_) {
+      // Ignore missing plugin / storage errors so app still boots cleanly.
+    }
+  }
+
+  Future<void> _persist(Future<void> Function(SharedPreferences prefs) fn) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await fn(prefs);
+    } catch (_) {
+      // Ignore missing plugin / storage errors in non-platform test environments.
+    }
+  }
+
   Future<bool> checkConnectivity() async {
     if (_isCheckingConnectivity) {
       return isOnline;
@@ -686,11 +739,13 @@ class SafePlateState extends ChangeNotifier {
   void completeSetup() {
     _hasCompletedSetup = true;
     notifyListeners();
+    _persist((prefs) => prefs.setBool(_keyHasCompletedSetup, true));
   }
 
   void reopenSetup() {
     _hasCompletedSetup = false;
     notifyListeners();
+    _persist((prefs) => prefs.setBool(_keyHasCompletedSetup, false));
   }
 
   void setTabIndex(int index) {
@@ -703,6 +758,7 @@ class SafePlateState extends ChangeNotifier {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
+    _persist((prefs) => prefs.setInt(_keyThemeMode, mode.index));
   }
 
   void setTextScale(double scale) {
@@ -710,12 +766,14 @@ class SafePlateState extends ChangeNotifier {
     if (_textScale == clamped) return;
     _textScale = clamped;
     notifyListeners();
+    _persist((prefs) => prefs.setDouble(_keyTextScale, clamped));
   }
 
   void setAge(int age) {
     if (age > 0 && age < 130) {
       _age = age;
       notifyListeners();
+      _persist((prefs) => prefs.setInt(_keyAge, age));
     }
   }
 
@@ -792,18 +850,21 @@ class SafePlateState extends ChangeNotifier {
   void setVeggiePreference(VeggiePreference pref) {
     _veggiePreference = pref;
     notifyListeners();
+    _persist((prefs) => prefs.setInt(_keyVeggiePreference, pref.index));
   }
 
   void setLocation(String loc) {
     if (loc.trim().isNotEmpty) {
       _location = loc.trim();
       notifyListeners();
+      _persist((prefs) => prefs.setString(_keyLocation, _location));
     }
   }
 
   void setApiKey(String key) {
     _apiKey = key.trim();
     notifyListeners();
+    _persist((prefs) => prefs.setString(_keyApiKey, _apiKey));
   }
 
   void setSelectedModel(String model) {

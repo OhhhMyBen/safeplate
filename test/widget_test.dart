@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:safeplate/main.dart';
 import 'package:safeplate/state/safeplate_state.dart';
 import 'package:safeplate/theme/safeplate_theme.dart';
@@ -72,6 +73,7 @@ void main() {
 
     // Switch mock connectivity to online and re-test
     mockOnline = true;
+    state.setApiKey('AIzaSyTestKey123');
     await tester.ensureVisible(find.text('Test Key'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Key'));
@@ -121,5 +123,23 @@ void main() {
     await tester.tap(find.text('Warm Rolled Oats'));
     await tester.pumpAndSettle();
     expect(find.text('How to Cook It'), findsOneWidget);
+  });
+
+  test('First-time setup and API key persist in SharedPreferences', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final firstRunState = SafePlateState();
+    await firstRunState.loadFromPreferences();
+    expect(firstRunState.hasCompletedSetup, isFalse);
+    expect(firstRunState.apiKey, isEmpty);
+
+    firstRunState.setApiKey('AIzaSySavedUserKey789');
+    firstRunState.completeSetup();
+    await Future<void>.delayed(Duration.zero);
+
+    final secondRunState = SafePlateState();
+    await secondRunState.loadFromPreferences();
+    expect(secondRunState.hasCompletedSetup, isTrue);
+    expect(secondRunState.apiKey, 'AIzaSySavedUserKey789');
   });
 }

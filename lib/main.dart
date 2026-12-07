@@ -4,14 +4,22 @@ import 'screens/main_shell.dart';
 import 'state/safeplate_state.dart';
 import 'theme/safeplate_theme.dart';
 
-void main() {
-  runApp(const SafePlateApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = SafePlateState();
+  await state.loadFromPreferences();
+  runApp(SafePlateApp(initialState: state, checkConnectivityOnStart: true));
 }
 
 class SafePlateApp extends StatefulWidget {
-  const SafePlateApp({super.key, this.initialState});
+  const SafePlateApp({
+    super.key,
+    this.initialState,
+    this.checkConnectivityOnStart = false,
+  });
 
   final SafePlateState? initialState;
+  final bool checkConnectivityOnStart;
 
   @override
   State<SafePlateApp> createState() => _SafePlateAppState();
@@ -24,7 +32,7 @@ class _SafePlateAppState extends State<SafePlateApp> {
   void initState() {
     super.initState();
     _state = widget.initialState ?? SafePlateState();
-    if (widget.initialState == null) {
+    if (widget.initialState == null || widget.checkConnectivityOnStart) {
       _state.checkConnectivity();
     }
   }
