@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -337,6 +338,83 @@ void main() {
         hbpGuide.redFlags.any((r) => r.contains('180/120 mmHg')),
         isTrue,
       );
+    },
+  );
+
+  test(
+    'Multimodal label/menu scanner sends inlineData and parses Structured Outputs',
+    () async {
+      final scanResponse = {
+        'candidates': [
+          {
+            'content': {
+              'parts': [
+                {
+                  'text': jsonEncode({
+                    'detectedDishTitle': 'Instant Beef Noodles (Seasoning Pack)',
+                    'verdict': 'avoid',
+                    'caloriesKcal': 390,
+                    'dos': [
+                      {
+                        'boldLead': 'Discard the seasoning packet',
+                        'detail': 'and boil plain noodles with fresh garlic.',
+                      },
+                    ],
+                    'donts': [
+                      {
+                        'boldLead': '[High Blood Pressure] 1,420mg sodium per pack',
+                        'detail': '— exceeds half the daily limit in one serving.',
+                      },
+                    ],
+                    'smartSwap': {
+                      'savingsLabel': 'LOCAL SMART SWAP • LOW SODIUM',
+                      'title': 'Warm Arroz Caldo with Ginger (~310 kcal)',
+                      'description': 'Gentle on GERD and low in sodium.',
+                      'ingredients': ['White rice', 'Fresh ginger', 'Chicken'],
+                    },
+                    'ingredients': ['1 cup white rice', '2 slices ginger'],
+                    'cookingSteps': ['1. Simmer rice and ginger in water.'],
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      };
+
+      bool sawInlineData = false;
+      final mockGemini = GeminiService(
+        client: MockClient((request) async {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          final parts = (body['contents'] as List).first['parts'] as List;
+          sawInlineData = parts.any(
+            (p) => p is Map && p.containsKey('inlineData'),
+          );
+          return http.Response(
+            jsonEncode(scanResponse),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+
+      final state = SafePlateState(
+        connectivityProbe: () async => true,
+        initialConnectivity: ConnectivityStatus.online,
+        geminiService: mockGemini,
+      );
+      state.setApiKey('AIzaSyValidTestKey123');
+
+      final guide = await state.analyzeImageAsync(
+        imageBytes: Uint8List.fromList([1, 2, 3, 4]),
+        mimeType: 'image/jpeg',
+      );
+
+      expect(sawInlineData, isTrue);
+      expect(state.lastAnalysisUsedAi, isTrue);
+      expect(guide.dishTitle, 'Instant Beef Noodles (Seasoning Pack)');
+      expect(guide.verdict, SafetyVerdict.avoid);
+      expect(guide.donts.first.boldLead, contains('High Blood Pressure'));
     },
   );
 }

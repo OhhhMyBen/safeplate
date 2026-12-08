@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/safeplate_models.dart';
@@ -1390,6 +1391,47 @@ class SafePlateState extends ChangeNotifier {
       dishName: cleanDish,
       sideDish: sideDish,
       details: details,
+    );
+  }
+
+  /// Multimodal Gemini analysis for a scanned nutrition label, packaged food,
+  /// or restaurant menu photo; falls back cleanly when offline or without key.
+  Future<FoodSafetyGuide> analyzeImageAsync({
+    required Uint8List imageBytes,
+    required String mimeType,
+    String fallbackTitle = 'Scanned Label / Menu',
+  }) async {
+    if (isOnline && _apiKey.trim().isNotEmpty) {
+      _isAnalyzing = true;
+      notifyListeners();
+      try {
+        final aiGuide = await _geminiService.analyzeImage(
+          apiKey: _apiKey,
+          selectedModel: _selectedModel,
+          age: _age,
+          activeConditions: activeConditions,
+          veggiePreference: _veggiePreference,
+          location: _location,
+          imageBytes: imageBytes,
+          mimeType: mimeType,
+          portionLabel: _selectedPortion.shortLabel,
+          fallbackTitle: fallbackTitle,
+        );
+        _lastAnalysisUsedAi = true;
+        return aiGuide;
+      } catch (_) {
+        _lastAnalysisUsedAi = false;
+      } finally {
+        _isAnalyzing = false;
+        notifyListeners();
+      }
+    } else {
+      _lastAnalysisUsedAi = false;
+    }
+
+    return analyzeFood(
+      dishName: fallbackTitle,
+      details: 'Offline photo scan — connect to internet for full label reading',
     );
   }
 

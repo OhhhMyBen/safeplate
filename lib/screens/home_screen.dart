@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/safeplate_models.dart';
 import '../state/safeplate_state.dart';
 import '../theme/safeplate_theme.dart';
@@ -21,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _dishController = TextEditingController();
   final _sideController = TextEditingController();
   final _detailsController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void dispose() {
@@ -39,6 +41,96 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _scanFoodPhoto(ImageSource source) async {
+    final p = context.palette;
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      final lowerName = picked.name.toLowerCase();
+      final mimeType = lowerName.endsWith('.png') ? 'image/png' : 'image/jpeg';
+
+      final guide = await widget.state.analyzeImageAsync(
+        imageBytes: bytes,
+        mimeType: mimeType,
+      );
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => FoodSafetyResultScreen(
+            state: widget.state,
+            initialGuide: guide,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Could not open camera or gallery on this device.',
+            style: AppTypography.bodyMd(color: p.onWarningTint),
+          ),
+          backgroundColor: p.warningTint,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showScanPickerSheet() async {
+    final p = context.palette;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: p.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadii.xl),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.gutterXl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Scan Label, Menu or Stall',
+                style: AppTypography.titleLg(color: p.onSurface),
+              ),
+              const SizedBox(height: AppSpacing.gutterXs),
+              Text(
+                'Snap or upload a photo of a nutrition label, menu, or food stall to check hidden triggers.',
+                style: AppTypography.bodySm(color: p.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.gutterLg),
+              SafePlatePrimaryButton(
+                label: 'Take Photo (Camera)',
+                icon: Icons.photo_camera_outlined,
+                onPressed: () => Navigator.pop(context, ImageSource.camera),
+              ),
+              const SizedBox(height: AppSpacing.gutterSm),
+              SafePlateSecondaryButton(
+                label: 'Choose from Gallery',
+                icon: Icons.photo_library_outlined,
+                fullWidth: true,
+                onPressed: () => Navigator.pop(context, ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (source != null) {
+      await _scanFoodPhoto(source);
+    }
   }
 
   Future<void> _checkFood({String? presetDish, String? presetSide}) async {
@@ -302,6 +394,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.verified_user_outlined,
                         onPressed:
                             widget.state.isAnalyzing ? null : () => _checkFood(),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                      SafePlateSecondaryButton(
+                        label: 'Scan Label, Menu or Stall',
+                        icon: Icons.document_scanner_outlined,
+                        fullWidth: true,
+                        onPressed: widget.state.isAnalyzing
+                            ? null
+                            : _showScanPickerSheet,
                       ),
                     ],
                   ),

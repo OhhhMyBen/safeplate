@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../models/safeplate_models.dart';
 
@@ -145,7 +146,136 @@ Instructions:
 
     return FoodSafetyGuide(
       id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
-      dishTitle: combinedDish,
+      dishTitle: (jsonMap['detectedDishTitle'] as String?)?.trim().isNotEmpty == true
+          ? (jsonMap['detectedDishTitle'] as String).trim()
+          : combinedDish,
+      verdict: verdict,
+      caloriesKcal: calories,
+      portionLabel: portionLabel,
+      conditions: activeConditions.map((c) {
+        return c.startsWith('Acidic') ? 'Acidic' : c;
+      }).toList(),
+      dateLabel: 'Today',
+      dos: dos,
+      donts: donts,
+      smartSwap: smartSwap,
+      ingredients: ingredients,
+      cookingSteps: cookingSteps,
+    );
+  }
+
+  /// Multimodal Gemini analysis for a photographed nutrition label,
+  /// packaged food, restaurant menu, or street-food stall.
+  Future<FoodSafetyGuide> analyzeImage({
+    required String apiKey,
+    required String selectedModel,
+    required int age,
+    required List<String> activeConditions,
+    required VeggiePreference veggiePreference,
+    required String location,
+    required Uint8List imageBytes,
+    required String mimeType,
+    required String portionLabel,
+    String fallbackTitle = 'Scanned Label / Menu',
+  }) async {
+    final modelId = resolveModelId(selectedModel);
+    final uri = Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/$modelId:generateContent?key=${apiKey.trim()}',
+    );
+
+    final condList =
+        activeConditions.isEmpty ? ['General Wellness'] : activeConditions;
+
+    final prompt = '''
+You are SafePlate, a practical personal food-safety assistant helping a user (who may be near-sighted) read this photo of a food item, packaged nutrition/ingredients label, restaurant menu, or street-food stall.
+
+User Profile:
+- Age: $age
+- Active Health Conditions: ${condList.join(', ')}
+- Vegetable Preference: ${veggiePreference.dropdownLabel}
+- Location: $location
+- Portion Size: $portionLabel
+
+Instructions:
+1. Identify the food product, dish, or menu item in "detectedDishTitle" and read any visible ingredients, sodium, sugar, caffeine, or nutrition facts.
+2. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate against EACH active condition separately (${condList.join(', ')}). If safe for one condition but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict (avoid > moderation > safe).
+3. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, explicitly name which condition(s) triggered the warning (e.g., "[High Blood Pressure] High sodium in seasoning packet").
+4. Suggest a "smartSwap" locally available in $location respecting ${veggiePreference.dropdownLabel}, list key "ingredients", and provide 6 clear step-by-step "cookingSteps" (or safe preparation steps if it is a packaged/ready-to-eat item).
+''';
+
+    final body = {
+      'contents': [
+        {
+          'parts': [
+            {'text': prompt},
+            {
+              'inlineData': {
+                'mimeType': mimeType,
+                'data': base64Encode(imageBytes),
+              },
+            },
+          ],
+        },
+      ],
+      'generationConfig': {
+        'responseMimeType': 'application/json',
+        'responseSchema': _foodAnalysisSchema,
+      },
+    };
+
+    final response = await _client
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode != 200) {
+      throw Exception('Gemini API error (${response.statusCode})');
+    }
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final candidates = decoded['candidates'] as List?;
+    if (candidates == null || candidates.isEmpty) {
+      throw Exception('Gemini returned no candidates');
+    }
+    final content = candidates.first['content'] as Map<String, dynamic>?;
+    final parts = content?['parts'] as List?;
+    final rawText = parts?.first['text'] as String?;
+    if (rawText == null || rawText.trim().isEmpty) {
+      throw Exception('Gemini returned empty structured output');
+    }
+
+    final jsonMap = jsonDecode(rawText) as Map<String, dynamic>;
+    final verdictStr =
+        (jsonMap['verdict'] as String? ?? 'moderation').toLowerCase();
+    final verdict = SafetyVerdict.values.firstWhere(
+      (v) => v.name == verdictStr,
+      orElse: () => SafetyVerdict.moderation,
+    );
+
+    final dos = (jsonMap['dos'] as List? ?? const [])
+        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final donts = (jsonMap['donts'] as List? ?? const [])
+        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final smartSwap = LocalSmartSwap.fromJson(
+      Map<String, dynamic>.from(jsonMap['smartSwap'] as Map? ?? const {}),
+    );
+    final ingredients =
+        List<String>.from(jsonMap['ingredients'] as List? ?? const []);
+    final cookingSteps =
+        List<String>.from(jsonMap['cookingSteps'] as List? ?? const []);
+    final calories = (jsonMap['caloriesKcal'] as num?)?.round() ?? 350;
+    final detectedTitle = (jsonMap['detectedDishTitle'] as String?)?.trim();
+
+    return FoodSafetyGuide(
+      id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+      dishTitle: (detectedTitle != null && detectedTitle.isNotEmpty)
+          ? detectedTitle
+          : fallbackTitle,
       verdict: verdict,
       caloriesKcal: calories,
       portionLabel: portionLabel,
@@ -258,6 +388,7 @@ Return structured JSON with:
       'cookingSteps',
     ],
     'properties': {
+      'detectedDishTitle': {'type': 'STRING'},
       'verdict': {
         'type': 'STRING',
         'enum': ['safe', 'moderation', 'avoid'],

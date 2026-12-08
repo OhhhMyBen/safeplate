@@ -37,6 +37,7 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
   - shared_preferences  : saves setup status, API key, conditions, guides,
                           hydration, kitchen, and market list
   - http                : calls Gemini REST API with JSON Structured Outputs
+  - image_picker        : camera/gallery photo capture for label & menu scans
   - State management    : one ChangeNotifier (SafePlateState) with
                           ListenableBuilder; no extra state package
 
@@ -89,6 +90,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
     - "What do you want to eat?" form: dish name, side dish/drink, extra
       details, and portion size (Small Snack / Regular / Large Meal).
       "Check Dos, Don'ts & Calories" opens the Food Safety Result.
+      "Scan Label, Menu or Stall" lets you take or upload a photo of a
+      nutrition label, packaged food, or menu for multimodal Gemini checking.
     - Conflict Filter banner showing which conditions are checked together.
     - Daily Hydration card: progress bar out of 8 glasses, +1 Water,
       +1 Buko Juice, and Log Coffee/Soda.
