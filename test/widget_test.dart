@@ -541,6 +541,7 @@ void main() {
       expect(find.text('Quick Fruit / Snack Check'), findsOneWidget);
       expect(find.text('SAFE PORTION TIP'), findsOneWidget);
       expect(find.text('1 medium ripe Lakatan or 1 boiled saba'), findsOneWidget);
+      expect(find.text('High Fat • GERD'), findsOneWidget);
       expect(find.text('Ingredients'), findsNothing);
       expect(find.text('How to Cook It'), findsNothing);
     },
