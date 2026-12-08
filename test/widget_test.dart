@@ -101,9 +101,8 @@ void main() {
     expect(find.text('Gemini API Configuration'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);
 
-    // Switch mock connectivity to online and re-test
+    // Switch mock connectivity to online, enter key, and re-test
     mockOnline = true;
-    state.setApiKey('AIzaSyTestKey123');
     await tester.ensureVisible(find.text('Test Key'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Key'));
@@ -155,22 +154,32 @@ void main() {
     expect(find.text('How to Cook It'), findsOneWidget);
   });
 
-  test('First-time setup and API key persist in SharedPreferences', () async {
-    SharedPreferences.setMockInitialValues({});
+  test('First-time setup and API key persist securely and migrate legacy key', () async {
+    SharedPreferences.setMockInitialValues({
+      'safeplate_gemini_api_key': 'AIzaSyLegacyPlainKey111',
+    });
+    final secureStore = SecureKeyStore();
 
-    final firstRunState = SafePlateState();
+    final firstRunState = SafePlateState(secureKeyStore: secureStore);
     await firstRunState.loadFromPreferences();
     expect(firstRunState.hasCompletedSetup, isFalse);
-    expect(firstRunState.apiKey, isEmpty);
+    // Legacy plain-text key was migrated to secure storage and removed from prefs
+    expect(firstRunState.apiKey, 'AIzaSyLegacyPlainKey111');
+    final prefsAfterMigration = await SharedPreferences.getInstance();
+    expect(prefsAfterMigration.getString('safeplate_gemini_api_key'), isNull);
 
     firstRunState.setApiKey('AIzaSySavedUserKey789');
     firstRunState.completeSetup();
     await Future<void>.delayed(Duration.zero);
 
-    final secondRunState = SafePlateState();
+    final secondRunState = SafePlateState(secureKeyStore: secureStore);
     await secondRunState.loadFromPreferences();
     expect(secondRunState.hasCompletedSetup, isTrue);
     expect(secondRunState.apiKey, 'AIzaSySavedUserKey789');
+
+    await secondRunState.clearApiKey();
+    expect(secondRunState.apiKey, isEmpty);
+    expect(await secureStore.read('safeplate_gemini_api_key'), isNull);
   });
 
   test(

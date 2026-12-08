@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/safeplate_models.dart';
 import '../services/connectivity_probe.dart';
@@ -9,21 +10,65 @@ import '../theme/safeplate_theme.dart';
 
 enum ConnectivityStatus { checking, online, offline }
 
+/// Wrapper around [FlutterSecureStorage] with a safe in-memory fallback for
+/// widget tests or platforms where the secure storage plugin is unavailable.
+class SecureKeyStore {
+  SecureKeyStore({FlutterSecureStorage? storage})
+      : _storage = storage ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+  final Map<String, String> _memoryFallback = {};
+
+  Future<String?> read(String key) async {
+    try {
+      final val = await _storage.read(key: key);
+      if (val != null) {
+        _memoryFallback[key] = val;
+        return val;
+      }
+      return _memoryFallback[key];
+    } catch (_) {
+      return _memoryFallback[key];
+    }
+  }
+
+  Future<void> write(String key, String value) async {
+    _memoryFallback[key] = value;
+    try {
+      await _storage.write(key: key, value: value);
+    } catch (_) {
+      // Safe in-memory fallback when secure storage plugin is unavailable.
+    }
+  }
+
+  Future<void> delete(String key) async {
+    _memoryFallback.remove(key);
+    try {
+      await _storage.delete(key: key);
+    } catch (_) {
+      // Safe in-memory fallback when secure storage plugin is unavailable.
+    }
+  }
+}
+
 class SafePlateState extends ChangeNotifier {
   SafePlateState({
     Future<bool> Function()? connectivityProbe,
     ConnectivityStatus initialConnectivity = ConnectivityStatus.checking,
     DateTime Function()? clock,
     GeminiService? geminiService,
+    SecureKeyStore? secureKeyStore,
   })  : _connectivityProbe =
             connectivityProbe ?? (() => probeInternetConnection()),
         _connectivityStatus = initialConnectivity,
         _clock = clock ?? DateTime.now,
-        _geminiService = geminiService ?? GeminiService();
+        _geminiService = geminiService ?? GeminiService(),
+        _secureKeyStore = secureKeyStore ?? SecureKeyStore();
 
   final Future<bool> Function() _connectivityProbe;
   final DateTime Function() _clock;
   final GeminiService _geminiService;
+  final SecureKeyStore _secureKeyStore;
   ConnectivityStatus _connectivityStatus;
   bool _isCheckingConnectivity = false;
   bool _isAnalyzing = false;
@@ -784,7 +829,24 @@ class SafePlateState extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _hasCompletedSetup = prefs.getBool(_keyHasCompletedSetup) ?? false;
-      _apiKey = prefs.getString(_keyApiKey) ?? '';
+
+      // Load Gemini API key from encrypted secure storage; migrate any legacy
+      // plain-text key from SharedPreferences and remove the plain-text copy.
+      final secureKey = await _secureKeyStore.read(_keyApiKey);
+      final legacyPlainKey = prefs.getString(_keyApiKey);
+      if (secureKey != null && secureKey.isNotEmpty) {
+        _apiKey = secureKey;
+        if (legacyPlainKey != null) {
+          await prefs.remove(_keyApiKey);
+        }
+      } else if (legacyPlainKey != null && legacyPlainKey.isNotEmpty) {
+        _apiKey = legacyPlainKey;
+        await _secureKeyStore.write(_keyApiKey, legacyPlainKey);
+        await prefs.remove(_keyApiKey);
+      } else {
+        _apiKey = '';
+      }
+
       final savedAge = prefs.getInt(_keyAge);
       if (savedAge != null && savedAge > 0 && savedAge < 130) {
         _age = savedAge;
@@ -1073,7 +1135,19 @@ class SafePlateState extends ChangeNotifier {
   void setApiKey(String key) {
     _apiKey = key.trim();
     notifyListeners();
-    _persist((prefs) => prefs.setString(_keyApiKey, _apiKey));
+    if (_apiKey.isEmpty) {
+      _secureKeyStore.delete(_keyApiKey);
+    } else {
+      _secureKeyStore.write(_keyApiKey, _apiKey);
+    }
+    _persist((prefs) => prefs.remove(_keyApiKey));
+  }
+
+  Future<void> clearApiKey() async {
+    _apiKey = '';
+    notifyListeners();
+    await _secureKeyStore.delete(_keyApiKey);
+    await _persist((prefs) => prefs.remove(_keyApiKey));
   }
 
   void setSelectedModel(String model) {

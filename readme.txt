@@ -34,8 +34,10 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 --------------------------------------------------------------------------------
   - Flutter (Dart 3.13+), Material 3
   - google_fonts        : Plus Jakarta Sans (headings) and Inter (body text)
-  - shared_preferences  : saves setup status, API key, conditions, guides,
-                          hydration, kitchen, and market list
+  - shared_preferences    : saves setup status, conditions, guides, hydration,
+                            kitchen, and market list
+  - flutter_secure_storage: encrypted storage for the Gemini API key (with
+                            automatic migration from plain SharedPreferences)
   - http                : calls Gemini REST API with JSON Structured Outputs
   - image_picker        : camera/gallery photo capture for label & menu scans
   - speech_to_text      : hands-free voice input on Android
@@ -165,9 +167,12 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 
 5. WHAT IS SAVED ON THE DEVICE
 --------------------------------------------------------------------------------
+Saved in encrypted secure storage (FlutterSecureStorage):
+  - Gemini API key (migrated automatically from older plain SharedPreferences)
+
 Saved with SharedPreferences (kept after closing the app):
   - Whether first-time setup is done
-  - Gemini API key and selected Gemini model
+  - Selected Gemini model
   - Age, location, vegetable preference
   - Selected theme, text size, and response language & tone
   - Active and custom health conditions
@@ -226,8 +231,9 @@ NOT saved (reset every time the app restarts):
 
   8. "Export Saved Guides (JSON)" only shows a message; no file is created.
 
-  9. The API key is saved in plain SharedPreferences, which is not encrypted.
-     Do not use a key with high billing limits on shared devices.
+  9. The Gemini API key is stored in encrypted device storage via
+     flutter_secure_storage (and any older plain-text key in SharedPreferences
+     is automatically migrated and deleted).
 
  10. Location is only shown in text and recipe descriptions. The app does not
      look up real local stores, prices, or ingredient availability.

@@ -554,37 +554,53 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             onPressed: widget.state.isCheckingConnectivity
                                 ? null
                                 : () async {
+                                    widget.state
+                                        .setApiKey(_apiKeyController.text);
                                     final messenger =
                                         ScaffoldMessenger.of(context);
+                                    final trimmedKey =
+                                        widget.state.apiKey.trim();
+                                    if (trimmedKey.isEmpty) {
+                                      await widget.state.checkConnectivity();
+                                      messenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Please enter your Gemini API key first.',
+                                            style: AppTypography.bodyMd(
+                                              color: p.onWarningTint,
+                                            ),
+                                          ),
+                                          backgroundColor: p.warningTint,
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                      return;
+                                    }
+
                                     final valid =
                                         await widget.state.testGeminiApiKey();
                                     final online = widget.state.isOnline;
-                                    final hasFormat = widget.state.apiKey
-                                        .startsWith('AIza');
                                     messenger.showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          !hasFormat
-                                              ? 'Key format looks invalid. Check Google AI Studio.'
-                                              : (!online
-                                                  ? 'Device is offline — key saved locally for when you reconnect.'
-                                                  : (valid
-                                                      ? 'Gemini API key verified with Google!'
-                                                      : 'Gemini rejected this key. Please check Google AI Studio.')),
+                                          !online
+                                              ? 'Device is offline — key saved securely for when you reconnect.'
+                                              : (valid
+                                                  ? 'Gemini API key verified with Google!'
+                                                  : 'Gemini rejected this key. Please check Google AI Studio.'),
                                           style: AppTypography.bodyMd(
-                                            color: !hasFormat || (online && !valid)
+                                            color: online && !valid
                                                 ? p.onDangerTint
                                                 : (online
                                                     ? p.onPrimaryTint
                                                     : p.onWarningTint),
                                           ),
                                         ),
-                                        backgroundColor:
-                                            !hasFormat || (online && !valid)
-                                                ? p.dangerTint
-                                                : (online
-                                                    ? p.primaryTint
-                                                    : p.warningTint),
+                                        backgroundColor: online && !valid
+                                            ? p.dangerTint
+                                            : (online
+                                                ? p.primaryTint
+                                                : p.warningTint),
                                         behavior: SnackBarBehavior.floating,
                                       ),
                                     );
