@@ -228,35 +228,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         'Preview: Easy-to-read food Dos & Don\'ts.',
                         style: AppTypography.bodySm(color: p.textSecondary),
                       ),
-                      Divider(height: 28, color: p.outline),
-                      Text(
-                        widget.state.uiText(
-                          'Response Language & Tone',
-                          'Wika ng App at Sagot',
-                        ),
-                        style: AppTypography.labelMd(color: p.onSurface),
-                      ),
-                      const SizedBox(height: AppSpacing.gutterXs),
-                      Text(
-                        widget.state.uiText(
-                          'Choose Simple English, Taglish, or Tagalog for UI & food advice.',
-                          'Pumili ng Simple English, Taglish, o Tagalog para sa UI at payo sa pagkain.',
-                        ),
-                        style: AppTypography.bodySm(color: p.textSecondary),
-                      ),
-                      const SizedBox(height: AppSpacing.gutterSm),
-                      Wrap(
-                        spacing: AppSpacing.gutterSm,
-                        runSpacing: AppSpacing.gutterSm,
-                        children: SafePlateState.responseLanguages.map((lang) {
-                          return SafePlateFilterChip(
-                            label: lang,
-                            compact: true,
-                            selected: widget.state.responseLanguage == lang,
-                            onTap: () => widget.state.setResponseLanguage(lang),
-                          );
-                        }).toList(),
-                      ),
                     ],
                   ),
                 ),
@@ -500,6 +471,35 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             size: 18,
                           ),
                         ),
+                      ),
+                      Divider(height: 28, color: p.outline),
+                      Text(
+                        widget.state.uiText(
+                          'Explanation Language',
+                          'Wika ng Paliwanag',
+                        ),
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      Text(
+                        widget.state.uiText(
+                          'Choose Simple English, Taglish, or Tagalog for UI & food advice.',
+                          'Pumili ng Simple English, Taglish, o Tagalog para sa UI at payo sa pagkain.',
+                        ),
+                        style: AppTypography.bodySm(color: p.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                      Wrap(
+                        spacing: AppSpacing.gutterSm,
+                        runSpacing: AppSpacing.gutterSm,
+                        children: SafePlateState.responseLanguages.map((lang) {
+                          return SafePlateFilterChip(
+                            label: lang,
+                            compact: true,
+                            selected: widget.state.responseLanguage == lang,
+                            onTap: () => widget.state.setResponseLanguage(lang),
+                          );
+                        }).toList(),
                       ),
                     ],
                   ),

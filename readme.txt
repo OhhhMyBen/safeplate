@@ -140,11 +140,10 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
         * Ocean Breeze     - light blue coastal colors
     - Text Size (Near-Sighted): slider from 100% to 150% that enlarges text
       across the whole app.
-    - Response Language & Tone: choose Simple English, Taglish (Warm & Simple),
-      or Tagalog for both UI labels and generated food advice (saved locally).
     - Health & Diet Preferences: age, active conditions (swipe left to remove,
       with a 10-second Undo), add custom condition, vegetable preference,
-      and location.
+      location, and Explanation Language (Simple English, Taglish (Warm &
+      Simple), or Tagalog for both UI labels and generated food advice).
     - Gemini API Configuration: live Online / Offline / Checking status pill,
       API key field, Test Key button, and model selector.
     - Local Storage Controls: Export Saved Guides (JSON) and
