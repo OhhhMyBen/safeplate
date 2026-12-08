@@ -1086,31 +1086,193 @@ class SafePlateState extends ChangeNotifier {
         : '$cleanDish & ${sideDish.trim()}';
     final lower = '$combined $details'.toLowerCase();
 
-    final hasSodiumTrigger = lower.contains('soy sauce') ||
-        lower.contains('patis') ||
-        lower.contains('bagoong') ||
-        lower.contains('salty') ||
-        lower.contains('canned') ||
-        lower.contains('noodles') ||
-        lower.contains('adobo');
+    final active = activeConditions;
+    final hasGerd = active.any((c) => c.startsWith('Acidic'));
+    final hasUti = active.contains('UTI');
+    final hasHbp = active.contains('High Blood Pressure');
+    final hasKidney = active.contains('Kidney Stones');
 
-    final hasTrigger = lower.contains('spicy') ||
-        lower.contains('fried') ||
-        lower.contains('coffee') ||
+    final hasAcidSpice = lower.contains('spicy') ||
         lower.contains('chili') ||
-        lower.contains('soda') ||
         lower.contains('vinegar') ||
         lower.contains('sour') ||
-        (hasSodiumTrigger &&
-            (activeConditions.contains('High Blood Pressure') ||
-                activeConditions.contains('Kidney Stones')));
+        lower.contains('sinigang') ||
+        lower.contains('calamansi');
+    final hasCaffeineSoda = lower.contains('coffee') ||
+        lower.contains('caffeine') ||
+        lower.contains('soda') ||
+        lower.contains('cola') ||
+        lower.contains('energy drink');
+    final hasGrease = lower.contains('fried') ||
+        lower.contains('crispy skin') ||
+        lower.contains('chicharon') ||
+        lower.contains('greasy');
+    final hasSevereSodium = lower.contains('bagoong') ||
+        lower.contains('daing') ||
+        lower.contains('tuyo') ||
+        lower.contains('instant noodles') ||
+        lower.contains('canned') ||
+        lower.contains('chicharon') ||
+        (lower.contains('patis') && lower.contains('soy sauce'));
+    final hasModerateSodium = hasSevereSodium ||
+        lower.contains('soy sauce') ||
+        lower.contains('patis') ||
+        lower.contains('salty') ||
+        lower.contains('noodles') ||
+        lower.contains('gravy') ||
+        lower.contains('adobo');
+    final hasOxalate = lower.contains('cola') ||
+        lower.contains('spinach') ||
+        lower.contains('chocolate') ||
+        lower.contains('nuts');
 
-    final isExtreme = lower.contains('chili') && lower.contains('coffee') &&
-        lower.contains('soda');
+    // Evaluate each active condition independently and apply the strictest
+    // constraint (avoid > moderation > safe).
+    SafetyVerdict strictest(SafetyVerdict a, SafetyVerdict b) {
+      if (a == SafetyVerdict.avoid || b == SafetyVerdict.avoid) {
+        return SafetyVerdict.avoid;
+      }
+      if (a == SafetyVerdict.moderation || b == SafetyVerdict.moderation) {
+        return SafetyVerdict.moderation;
+      }
+      return SafetyVerdict.safe;
+    }
 
-    final verdict = isExtreme
-        ? SafetyVerdict.avoid
-        : (hasTrigger ? SafetyVerdict.moderation : SafetyVerdict.safe);
+    var verdict = SafetyVerdict.safe;
+    final donts = <FoodTipItem>[];
+    final dos = <FoodTipItem>[];
+
+    if (hasGerd) {
+      if (hasAcidSpice && (hasCaffeineSoda || hasGrease)) {
+        verdict = strictest(verdict, SafetyVerdict.avoid);
+      } else if (hasAcidSpice || hasCaffeineSoda || hasGrease) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+      }
+      if (hasAcidSpice) {
+        donts.add(const FoodTipItem(
+          boldLead: '[Acidic / GERD] Avoid spicy, sour & citrus triggers',
+          detail: '— capsaicin, vinegar, and calamansi directly irritate the stomach lining.',
+        ));
+      }
+      if (hasGrease) {
+        donts.add(const FoodTipItem(
+          boldLead: '[Acidic / GERD] Limit fried skin & heavy oil',
+          detail: '— high fat slows stomach emptying and increases acid reflux.',
+        ));
+      }
+      if (hasCaffeineSoda) {
+        donts.add(const FoodTipItem(
+          boldLead: '[Acidic / GERD] Skip coffee & carbonated soda',
+          detail: '— caffeine and fizz relax the esophageal valve and trigger heartburn.',
+        ));
+      }
+    }
+
+    if (hasUti) {
+      if (hasCaffeineSoda && hasAcidSpice) {
+        verdict = strictest(verdict, SafetyVerdict.avoid);
+      } else if (hasCaffeineSoda || hasAcidSpice || hasModerateSodium) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+      }
+      if (hasCaffeineSoda) {
+        donts.add(const FoodTipItem(
+          boldLead: '[UTI] Skip coffee & dark sodas',
+          detail: '— caffeine and carbonation irritate the bladder lining.',
+        ));
+      }
+      if (hasAcidSpice && !hasGerd) {
+        donts.add(const FoodTipItem(
+          boldLead: '[UTI] Avoid spicy chili & citrus dips',
+          detail: '— spices and concentrated acids worsen urinary burning.',
+        ));
+      }
+    }
+
+    if (hasHbp) {
+      if (hasSevereSodium) {
+        verdict = strictest(verdict, SafetyVerdict.avoid);
+        donts.add(const FoodTipItem(
+          boldLead: '[High Blood Pressure] Very high hidden sodium',
+          detail: '— patis, bagoong, soy sauce, or processed meats can spike blood pressure.',
+        ));
+      } else if (hasModerateSodium) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+        donts.add(const FoodTipItem(
+          boldLead: '[High Blood Pressure] Watch hidden sodium',
+          detail: '— soy sauce, patis, and salty gravy raise blood pressure; request unsalted prep.',
+        ));
+      }
+      if (hasCaffeineSoda) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+        donts.add(const FoodTipItem(
+          boldLead: '[High Blood Pressure] Limit caffeine & energy drinks',
+          detail: '— can cause temporary blood pressure spikes.',
+        ));
+      }
+    }
+
+    if (hasKidney) {
+      if (hasSevereSodium || (hasOxalate && hasModerateSodium)) {
+        verdict = strictest(verdict, SafetyVerdict.avoid);
+        donts.add(const FoodTipItem(
+          boldLead: '[Kidney Stones] High sodium & oxalate load',
+          detail: '— excess salt increases urinary calcium and stone risk.',
+        ));
+      } else if (hasModerateSodium || hasOxalate) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+        donts.add(const FoodTipItem(
+          boldLead: '[Kidney Stones] Moderate sodium & dark colas',
+          detail: '— reduce salty sauces and drink extra plain water to flush minerals.',
+        ));
+      }
+    }
+
+    // Fallback check when no specific built-in condition matched or custom condition
+    if (donts.isEmpty) {
+      if (hasAcidSpice || hasCaffeineSoda || hasGrease) {
+        verdict = strictest(verdict, SafetyVerdict.moderation);
+        donts.add(const FoodTipItem(
+          boldLead: 'Limit heavy spice, grease & caffeine',
+          detail: '— keep seasoning mild to avoid digestive or urinary irritation.',
+        ));
+      } else {
+        donts.add(const FoodTipItem(
+          boldLead: 'Avoid adding chili, patis, or calamansi dip',
+          detail: '— extra acid, spice, or sodium can trigger hidden flare-ups.',
+        ));
+      }
+    }
+
+    final hasTrigger = verdict != SafetyVerdict.safe;
+    if (hasTrigger) {
+      dos.addAll([
+        if (hasHbp || hasKidney)
+          const FoodTipItem(
+            boldLead: 'Request no patis, soy sauce, or extra salt',
+            detail: 'and flavor with fresh garlic or ginger instead.',
+          ),
+        if (hasGerd)
+          const FoodTipItem(
+            boldLead: 'Remove crispy skin & pair with steamed rice',
+            detail: 'to cut grease and buffer stomach acidity.',
+          ),
+        const FoodTipItem(
+          boldLead: 'Drink 1 glass of plain water',
+          detail: 'alongside your meal to support hydration and mineral balance.',
+        ),
+      ]);
+    } else {
+      dos.addAll(const [
+        FoodTipItem(
+          boldLead: 'Keep cooking method simple',
+          detail: 'steamed, boiled, or lightly grilled stays gentle across your conditions.',
+        ),
+        FoodTipItem(
+          boldLead: 'Drink 1 glass of plain water',
+          detail: 'alongside your meal to support steady hydration.',
+        ),
+      ]);
+    }
 
     final baseKcal = switch (_selectedPortion) {
       PortionSize.smallSnack => 260,
@@ -1132,52 +1294,8 @@ class SafePlateState extends ChangeNotifier {
       conditions: activeConds.isEmpty ? ['General'] : activeConds,
       dateLabel: 'Today',
       isBookmarked: false,
-      dos: hasTrigger
-          ? const [
-              FoodTipItem(
-                boldLead: 'Remove crispy skin',
-                detail: 'to cut excess grease and slow stomach acid buildup.',
-              ),
-              FoodTipItem(
-                boldLead: 'Pair with plain steamed rice',
-                detail: 'to buffer acidity and keep the meal gentle.',
-              ),
-              FoodTipItem(
-                boldLead: 'Drink 1 glass of plain water',
-                detail: 'before eating to support urinary tract hydration.',
-              ),
-            ]
-          : const [
-              FoodTipItem(
-                boldLead: 'Keep cooking method simple',
-                detail: 'steamed, boiled, or lightly grilled stays gentle.',
-              ),
-              FoodTipItem(
-                boldLead: 'Drink 1 glass of plain water',
-                detail: 'alongside your meal to support steady hydration.',
-              ),
-            ],
-      donts: hasTrigger
-          ? const [
-              FoodTipItem(
-                boldLead: 'Skip iced coffee',
-                detail: '— caffeine irritates the bladder & triggers acid reflux.',
-              ),
-              FoodTipItem(
-                boldLead: 'Avoid spicy chili coating',
-                detail: '— capsaicin directly aggravates GERD lining.',
-              ),
-              FoodTipItem(
-                boldLead: 'Limit salty gravy',
-                detail: '— high sodium increases urinary irritation.',
-              ),
-            ]
-          : const [
-              FoodTipItem(
-                boldLead: 'Avoid adding chili or calamansi dip',
-                detail: '— sudden acid or spice can trigger reflux.',
-              ),
-            ],
+      dos: dos,
+      donts: donts,
       smartSwap: LocalSmartSwap(
         savingsLabel: hasTrigger
             ? 'LOCAL SMART SWAP • SAVES ~310 KCAL'

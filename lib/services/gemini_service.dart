@@ -76,9 +76,11 @@ Meal to Analyze:
 - Portion Size: $portionLabel
 
 Instructions:
-1. Catch HIDDEN triggers across ALL active conditions simultaneously (for example: high sodium in soy sauce, patis/fish sauce, bagoong, canned meats, instant noodles for High Blood Pressure or Kidney Stones; oxalates/purines for Kidney Stones; caffeine/citrus/carbonation for UTI; acidity/grease/spice/coffee for Acidic / GERD).
-2. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
-3. Provide 2-3 practical "dos", 2-3 specific "donts" explaining WHY each ingredient triggers a condition, a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...").
+1. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate the meal against EACH active condition separately (${condList.join(', ')}). If a dish is safe for one condition (e.g., Acidic / GERD) but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict among all active conditions (avoid > moderation > safe). Never average conflicting conditions to "safe".
+2. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, explicitly name which condition(s) triggered the warning (for example, boldLead: "[High Blood Pressure] High sodium in patis & soy sauce" or detail: "— triggers High Blood Pressure & Kidney Stones via excess sodium").
+3. Catch HIDDEN triggers across ALL active conditions simultaneously (e.g., soy sauce, patis, bagoong, canned meats, instant noodles for High Blood Pressure/Kidney Stones; oxalates/purines for Kidney Stones; caffeine/citrus/carbonation for UTI; acidity/grease/spice/coffee for Acidic / GERD).
+4. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
+5. Provide 2-3 practical "dos", 2-3 specific "donts", a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...").
 ''';
 
     final body = {

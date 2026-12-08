@@ -18,6 +18,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
   late final TextEditingController _locationController;
   late final TextEditingController _apiKeyController;
   bool _obscureKey = true;
+  bool _acceptedDisclaimer = false;
 
   @override
   void initState() {
@@ -402,6 +403,81 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                                 ],
                               ),
                             ),
+                            const SizedBox(height: AppSpacing.gutterXl),
+
+                            // Card 4: Medical Disclaimer Gate
+                            Container(
+                              decoration: BoxDecoration(
+                                color: p.warningTint,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.lg),
+                                border: Border.all(
+                                  color: p.warning.withValues(alpha: 0.6),
+                                ),
+                              ),
+                              padding:
+                                  const EdgeInsets.all(AppSpacing.gutterLg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.health_and_safety_outlined,
+                                        size: 20,
+                                        color: p.onWarningTint,
+                                      ),
+                                      const SizedBox(
+                                        width: AppSpacing.gutterSm,
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          'Medical Disclaimer',
+                                          style: AppTypography.titleMd(
+                                            color: p.onWarningTint,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterXs),
+                                  Text(
+                                    "SafePlate provides general dietary guidance only—not medical diagnosis or treatment. Always follow your doctor's advice and seek urgent care for red-flag symptoms.",
+                                    style: AppTypography.bodySm(
+                                      color: p.onWarningTint,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.gutterSm),
+                                  InkWell(
+                                    onTap: () => setState(
+                                      () => _acceptedDisclaimer =
+                                          !_acceptedDisclaimer,
+                                    ),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadii.sm),
+                                    child: Row(
+                                      children: [
+                                        Checkbox(
+                                          value: _acceptedDisclaimer,
+                                          onChanged: (val) => setState(
+                                            () => _acceptedDisclaimer =
+                                                val ?? false,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            'I understand this is general dietary guidance, not medical advice.',
+                                            style: AppTypography.labelMd(
+                                              color: p.onWarningTint,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -419,15 +495,20 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                         children: [
                           SafePlatePrimaryButton(
                             label: 'Start Checking Food',
-                            onPressed: _saveAndContinue,
+                            onPressed:
+                                _acceptedDisclaimer ? _saveAndContinue : null,
                           ),
                           const SizedBox(height: AppSpacing.gutterXs),
                           TextButton(
-                            onPressed: () => widget.state.completeSetup(),
+                            onPressed: _acceptedDisclaimer
+                                ? () => widget.state.completeSetup()
+                                : null,
                             child: Text(
                               'Skip for now',
                               style: AppTypography.labelMd(
-                                color: p.textSecondary,
+                                color: _acceptedDisclaimer
+                                    ? p.textSecondary
+                                    : p.textSecondary.withValues(alpha: 0.45),
                               ),
                             ),
                           ),

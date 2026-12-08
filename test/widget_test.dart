@@ -38,11 +38,25 @@ void main() {
     await tester.pumpWidget(SafePlateApp(initialState: state));
     await tester.pumpAndSettle();
 
-    // First-Time Setup screen is visible
+    // First-Time Setup screen is visible and gated by Medical Disclaimer
     expect(find.text('Welcome to SafePlate'), findsOneWidget);
+    expect(find.text('Medical Disclaimer'), findsOneWidget);
     expect(find.text('Start Checking Food'), findsOneWidget);
 
-    // Tap Start Checking Food to enter MainShell (Home)
+    // Tapping Start Checking Food before accepting disclaimer stays on setup
+    await tester.tap(find.text('Start Checking Food'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to SafePlate'), findsOneWidget);
+
+    // Accept the Medical Disclaimer gate, then tap Start Checking Food
+    final disclaimerCheckbox = find.text(
+      'I understand this is general dietary guidance, not medical advice.',
+    );
+    await tester.ensureVisible(disclaimerCheckbox);
+    await tester.pumpAndSettle();
+    await tester.tap(disclaimerCheckbox);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Start Checking Food'));
     await tester.pumpAndSettle();
 
@@ -296,14 +310,20 @@ void main() {
       expect(aiGuide.donts.first.boldLead, contains('patis'));
 
       // Offline -> automatically falls back to local rule-based engine
+      // Strictest-constraint check: Steamed Fish is safe for GERD, but
+      // Patis + Soy Sauce triggers AVOID for High Blood Pressure!
       isOnline = false;
       await state.checkConnectivity();
       final offlineGuide = await state.analyzeFoodAsync(
-        dishName: 'Chicken Adobo',
-        sideDish: 'Patis Dip',
+        dishName: 'Steamed Fish',
+        sideDish: 'Patis & Soy Sauce',
       );
       expect(state.lastAnalysisUsedAi, isFalse);
-      expect(offlineGuide.verdict, SafetyVerdict.moderation);
+      expect(offlineGuide.verdict, SafetyVerdict.avoid);
+      expect(
+        offlineGuide.donts.any((d) => d.boldLead.contains('High Blood Pressure')),
+        isTrue,
+      );
 
       // High Blood Pressure has a dedicated built-in care guide
       state.selectCareCondition('High Blood Pressure');

@@ -12,6 +12,10 @@ The app then:
 
   - Checks a dish (and optional side dish or drink) and gives a verdict:
     SAFE, EAT IN MODERATION, or AVOID, with an estimated calorie count.
+    When multiple conditions conflict (for example, safe for GERD but high
+    in sodium for High Blood Pressure), SafePlate applies the strictest
+    constraint (AVOID > MODERATION > SAFE) and names which condition
+    triggered the warning.
   - Lists "The Dos" (how to make the dish safer) and "The Don'ts" (triggers to
     avoid for the user's conditions).
   - Suggests a "Local Smart Swap", a safer local alternative dish.
@@ -69,6 +73,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
       (Loves Veggies / Minimal / No Veggies).
     - Local Availability: city/location field.
     - AI Engine: Gemini API key field with show/hide toggle.
+    - Medical Disclaimer Gate: required acknowledgment confirming SafePlate
+      provides general dietary guidance, not medical diagnosis or treatment.
     - "Start Checking Food" saves the profile and opens the main app.
       "Skip for now" opens the main app without saving the entered fields.
     After this, the setup screen does not appear again (saved in
