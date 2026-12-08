@@ -1467,6 +1467,8 @@ class SafePlateState extends ChangeNotifier {
       'pancit',
       'sisig',
       'lechon',
+      'oats',
+      'porridge',
     ];
     if (cookedMealMarkers.any(lower.contains)) {
       return null;
