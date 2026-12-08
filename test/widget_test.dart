@@ -304,6 +304,19 @@ void main() {
       );
       expect(state.lastAnalysisUsedAi, isFalse);
       expect(offlineGuide.verdict, SafetyVerdict.moderation);
+
+      // High Blood Pressure has a dedicated built-in care guide
+      state.selectCareCondition('High Blood Pressure');
+      final hbpGuide = state.currentCareGuide;
+      expect(hbpGuide, isNotNull);
+      expect(
+        hbpGuide!.donts.any((d) => d.text.contains('Patis')),
+        isTrue,
+      );
+      expect(
+        hbpGuide.redFlags.any((r) => r.contains('180/120 mmHg')),
+        isTrue,
+      );
     },
   );
 }

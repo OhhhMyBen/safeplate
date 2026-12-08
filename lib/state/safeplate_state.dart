@@ -417,6 +417,66 @@ class SafePlateState extends ChangeNotifier {
         'Unexplained weight loss or persistent vomiting',
       ],
     ),
+    'High Blood Pressure': const ConditionCareData(
+      conditionName: 'High Blood Pressure',
+      dos: [
+        GuideLineItem(
+          icon: Icons.set_meal_outlined,
+          text: 'Fresh grilled or steamed bangus, tilapia & skinless chicken',
+        ),
+        GuideLineItem(
+          icon: Icons.eco_outlined,
+          text: 'Potassium-rich ripe Lakatan bananas & fresh buko water',
+        ),
+        GuideLineItem(
+          icon: Icons.rice_bowl_outlined,
+          text: 'Plain steamed rice, rolled oats & unsalted crackers (DASH base)',
+        ),
+        GuideLineItem(
+          icon: Icons.spa_outlined,
+          text: 'Season with fresh garlic, ginger & onion instead of patis or salt',
+        ),
+      ],
+      donts: [
+        GuideLineItem(
+          icon: Icons.no_food_outlined,
+          text: 'Patis (fish sauce), bagoong, soy sauce & bouillon cubes',
+        ),
+        GuideLineItem(
+          icon: Icons.ramen_dining_outlined,
+          text: 'Dried salted fish (daing/tuyo), canned meats & instant noodles',
+        ),
+        GuideLineItem(
+          icon: Icons.fastfood_outlined,
+          text: 'Chicharon, salty chips, processed meats & heavy gravy',
+        ),
+        GuideLineItem(
+          icon: Icons.local_cafe_outlined,
+          text: 'Excess coffee, energy drinks & alcoholic beverages',
+        ),
+      ],
+      recoveryHabits: [
+        GuideLineItem(
+          icon: Icons.restaurant_outlined,
+          text: 'Aim for <1,500–2,000 mg sodium/day; swap patis for garlic & herbs',
+        ),
+        GuideLineItem(
+          icon: Icons.monitor_heart_outlined,
+          text: 'Check blood pressure at the same time daily after 5 min of rest',
+        ),
+        GuideLineItem(
+          icon: Icons.medication_outlined,
+          text: 'Take prescribed maintenance medication consistently every day',
+        ),
+      ],
+      redFlagIntro:
+          'Seek emergency medical care right away for signs of a hypertensive crisis:',
+      redFlags: [
+        'Blood pressure reading of 180/120 mmHg or higher',
+        'Severe sudden headache, blurred vision, dizziness, or confusion',
+        'Chest pain, shortness of breath, or numbness/weakness on one side',
+      ],
+    ),
   };
 
   // What's in My Kitchen

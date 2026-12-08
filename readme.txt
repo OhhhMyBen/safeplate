@@ -191,9 +191,10 @@ NOT saved (reset every time the app restarts):
 
   4. Calories are AI or rule-based estimates, not lab-measured nutrition data.
 
-  5. Built-in care guides exist only for UTI, Kidney Stones, and
-     Acidic / GERD. High Blood Pressure and custom conditions (e.g. Gout)
-     show a generic fallback guide.
+  5. Built-in care guides cover all 4 flagship conditions: UTI, Kidney Stones,
+     Acidic / GERD, and High Blood Pressure (with DASH/sodium guidance,
+     patis/bagoong swaps, and hypertensive crisis red flags). Only custom
+     user-added conditions (e.g. Gout) use the generic fallback guide.
 
   6. Core user data (conditions, saved guides, hydration, kitchen ingredients,
      and market list) is stored in SharedPreferences, while the generated
