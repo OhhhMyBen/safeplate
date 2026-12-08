@@ -322,12 +322,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'What do you want to eat?',
+                        widget.state.uiText(
+                          'What do you want to eat?',
+                          'Ano ang gusto mong kainin?',
+                        ),
                         style: AppTypography.titleLg(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
                       Text(
-                        'Dish Name',
+                        widget.state.uiText('Dish Name', 'Pangalan ng Ulam'),
                         style: AppTypography.labelMd(color: p.onSurface),
                       ),
                       const SizedBox(height: AppSpacing.gutterXs),
@@ -389,15 +392,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: AppSpacing.gutterMd),
                       SafePlatePrimaryButton(
                         label: widget.state.isAnalyzing
-                            ? 'Analyzing with SafePlate...'
-                            : "Check Dos, Don'ts & Calories",
+                            ? widget.state.uiText(
+                                'Analyzing with SafePlate...',
+                                'Sinusuri ng SafePlate...',
+                              )
+                            : widget.state.uiText(
+                                "Check Dos, Don'ts & Calories",
+                                "Suriin ang Dos, Don'ts & Calories",
+                              ),
                         icon: Icons.verified_user_outlined,
                         onPressed:
                             widget.state.isAnalyzing ? null : () => _checkFood(),
                       ),
                       const SizedBox(height: AppSpacing.gutterSm),
                       SafePlateSecondaryButton(
-                        label: 'Scan Label, Menu or Stall',
+                        label: widget.state.uiText(
+                          'Scan Label, Menu or Stall',
+                          'I-scan ang Label, Menu o Tindahan',
+                        ),
                         icon: Icons.document_scanner_outlined,
                         fullWidth: true,
                         onPressed: widget.state.isAnalyzing
@@ -529,7 +541,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // Quick Ideas Section
                 Text(
-                  'Need safe meal ideas?',
+                  widget.state.uiText(
+                    'Need safe meal ideas?',
+                    'Kailangan ng ligtas na ideya?',
+                  ),
                   style: AppTypography.titleMd(color: p.onBackground),
                 ),
                 const SizedBox(height: AppSpacing.gutterMd),

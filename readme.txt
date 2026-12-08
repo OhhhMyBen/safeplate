@@ -140,6 +140,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
         * Ocean Breeze     - light blue coastal colors
     - Text Size (Near-Sighted): slider from 100% to 150% that enlarges text
       across the whole app.
+    - Response Language & Tone: choose Simple English, Taglish (Warm & Simple),
+      or Tagalog for both UI labels and generated food advice (saved locally).
     - Health & Diet Preferences: age, active conditions (swipe left to remove,
       with a 10-second Undo), add custom condition, vegetable preference,
       and location.
@@ -167,7 +169,7 @@ Saved with SharedPreferences (kept after closing the app):
   - Whether first-time setup is done
   - Gemini API key and selected Gemini model
   - Age, location, vegetable preference
-  - Selected theme and text size
+  - Selected theme, text size, and response language & tone
   - Active and custom health conditions
   - Saved guides and bookmarks (stored as JSON)
   - Daily hydration count with date stamp (auto-resets to 0 after midnight)
@@ -240,7 +242,8 @@ NOT saved (reset every time the app restarts):
  13. Removing a condition in Settings only turns it off; the built-in
      condition names stay in the list used by First-Time Setup.
 
- 14. Only English is supported.
+ 14. Supports Simple English, Taglish (Warm & Simple), and Tagalog for both
+     UI labels and generated food safety advice.
 
  15. Tests cover the main user flow and settings persistence; there are no
      tests for every screen or for real devices.

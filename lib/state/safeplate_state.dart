@@ -29,11 +29,18 @@ class SafePlateState extends ChangeNotifier {
   bool _isAnalyzing = false;
   bool _lastAnalysisUsedAi = false;
 
-  // Onboarding & Navigation & Theme
+  // Onboarding & Navigation & Theme & Language
   bool _hasCompletedSetup = false;
   int _selectedTabIndex = 0;
   SafePlateThemeMode _themeMode = SafePlateThemeMode.emeraldLight;
   double _textScale = 1.0;
+  String _responseLanguage = 'Simple English';
+
+  static const List<String> responseLanguages = [
+    'Simple English',
+    'Taglish (Warm & Simple)',
+    'Tagalog',
+  ];
 
   static const String _keyHasCompletedSetup = 'safeplate_has_completed_setup';
   static const String _keyApiKey = 'safeplate_gemini_api_key';
@@ -42,6 +49,7 @@ class SafePlateState extends ChangeNotifier {
   static const String _keyVeggiePreference = 'safeplate_veggie_preference';
   static const String _keyThemeMode = 'safeplate_theme_mode';
   static const String _keyTextScale = 'safeplate_text_scale';
+  static const String _keyResponseLanguage = 'safeplate_response_language';
   static const String _keyConditions = 'safeplate_conditions_json';
   static const String _keySavedGuides = 'safeplate_saved_guides_json';
   static const String _keyHydrationGlasses = 'safeplate_hydration_glasses';
@@ -579,6 +587,12 @@ class SafePlateState extends ChangeNotifier {
   int get selectedTabIndex => _selectedTabIndex;
   SafePlateThemeMode get themeMode => _themeMode;
   double get textScale => _textScale;
+  String get responseLanguage => _responseLanguage;
+  bool get isTagalogUi => _responseLanguage == 'Tagalog';
+
+  /// Simple UI localization helper: returns Tagalog when Tagalog is selected,
+  /// otherwise English.
+  String uiText(String english, String tagalog) => isTagalogUi ? tagalog : english;
   int get age => _age;
   Map<String, bool> get conditions => Map.unmodifiable(_conditions);
   List<String> get activeConditions =>
@@ -796,6 +810,11 @@ class SafePlateState extends ChangeNotifier {
         _textScale = savedScale.clamp(1.0, 1.5);
       }
 
+      final savedLang = prefs.getString(_keyResponseLanguage);
+      if (savedLang != null && responseLanguages.contains(savedLang)) {
+        _responseLanguage = savedLang;
+      }
+
       final savedModel = prefs.getString(_keySelectedModel);
       if (savedModel != null && savedModel.isNotEmpty) {
         _selectedModel = savedModel;
@@ -940,6 +959,15 @@ class SafePlateState extends ChangeNotifier {
     _textScale = clamped;
     notifyListeners();
     _persist((prefs) => prefs.setDouble(_keyTextScale, clamped));
+  }
+
+  void setResponseLanguage(String language) {
+    if (!responseLanguages.contains(language) || _responseLanguage == language) {
+      return;
+    }
+    _responseLanguage = language;
+    notifyListeners();
+    _persist((prefs) => prefs.setString(_keyResponseLanguage, language));
   }
 
   void setAge(int age) {
@@ -1415,15 +1443,18 @@ class SafePlateState extends ChangeNotifier {
       conditions: activeConds.isEmpty ? ['General'] : activeConds,
       dateLabel: 'Today',
       isBookmarked: false,
-      dos: dos,
-      donts: donts,
+      dos: _localizeDos(dos),
+      donts: _localizeDonts(donts),
       smartSwap: LocalSmartSwap(
         savingsLabel: hasTrigger
             ? 'LOCAL SMART SWAP • SAVES ~310 KCAL'
             : 'LOCAL SMART SWAP • BALANCED OPTION',
         title: 'Grilled Garlic Chicken Breast with Steamed Rice (~370 kcal)',
-        description:
-            'Easy to find or cook locally in $shortLocation, ${_veggiePreference == VeggiePreference.noVeggies ? 'zero vegetables included, ' : ''}gentle on stomach acidity and urinary tract.',
+        description: _responseLanguage == 'Tagalog'
+            ? 'Madaling hanapin o lutuin sa $shortLocation, ${_veggiePreference == VeggiePreference.noVeggies ? 'walang gulay, ' : ''}banayad sa tiyan at bato.'
+            : (_responseLanguage.startsWith('Taglish')
+                ? 'Madaling hanapin o lutuin sa $shortLocation, ${_veggiePreference == VeggiePreference.noVeggies ? 'no veggies included, ' : ''}gentle sa tiyan at UTI.'
+                : 'Easy to find or cook locally in $shortLocation, ${_veggiePreference == VeggiePreference.noVeggies ? 'zero vegetables included, ' : ''}gentle on stomach acidity and urinary tract.'),
         ingredients: const [
           'Chicken breast',
           'Garlic',
@@ -1436,6 +1467,86 @@ class SafePlateState extends ChangeNotifier {
     );
 
     return newGuide;
+  }
+
+  List<FoodTipItem> _localizeDos(List<FoodTipItem> items) {
+    if (_responseLanguage == 'Simple English') return items;
+    if (_responseLanguage == 'Tagalog') {
+      return items.map((item) {
+        final lead = item.boldLead;
+        if (lead.contains('patis')) {
+          return const FoodTipItem(
+            boldLead: 'Huwag lagyan ng patis, toyo, o sobrang asin',
+            detail: 'at gamitan ng bawang o luya bilang pampalasa.',
+          );
+        }
+        if (lead.contains('crispy skin')) {
+          return const FoodTipItem(
+            boldLead: 'Alisin ang balat at isabay sa kanin',
+            detail: 'para mabawasan ang mantika at asido sa tiyan.',
+          );
+        }
+        if (lead.contains('water')) {
+          return const FoodTipItem(
+            boldLead: 'Uminom ng 1 basong tubig',
+            detail: 'habang kumakain para tulungan ang bato at ihi.',
+          );
+        }
+        return FoodTipItem(
+          boldLead: 'Panatilihing simple ang luto',
+          detail: '— mas ligtas ang nilaga, pasingaw, o inihaw na walang mantika.',
+        );
+      }).toList();
+    }
+    // Taglish (Warm & Simple)
+    return items
+        .map((item) => FoodTipItem(
+              boldLead: item.boldLead,
+              detail: '${item.detail} (mas gentle sa tiyan at katawan).',
+            ))
+        .toList();
+  }
+
+  List<FoodDontItem> _localizeDonts(List<FoodDontItem> items) {
+    if (_responseLanguage == 'Simple English') return items;
+    if (_responseLanguage == 'Tagalog') {
+      return items.map((item) {
+        final tag = item.conditionTag;
+        if (tag.contains('High Blood Pressure') || tag.contains('Sodium')) {
+          return FoodDontItem(
+            text:
+                'Mataas sa asin ang patis, bagoong, toyo, o de-lata — maaaring magpataas ng presyon.',
+            conditionTag: tag,
+          );
+        }
+        if (tag.contains('GERD') || tag.contains('Acid')) {
+          return FoodDontItem(
+            text:
+                'Iwasan ang maanghang, maasim, kape, at mamantikang pagkain — nakakasakit ng sikmura.',
+            conditionTag: tag,
+          );
+        }
+        if (tag.contains('UTI')) {
+          return FoodDontItem(
+            text:
+                'Iwasan ang kape, softdrinks, at maanghang — nakakairita sa pantog.',
+            conditionTag: tag,
+          );
+        }
+        return FoodDontItem(
+          text:
+              'Iwasan ang sobrang alat, asido, at mantika upang hindi lumala ang sintomas.',
+          conditionTag: tag,
+        );
+      }).toList();
+    }
+    // Taglish (Warm & Simple)
+    return items
+        .map((item) => FoodDontItem(
+              text: 'Iwasan muna: ${item.text}',
+              conditionTag: item.conditionTag,
+            ))
+        .toList();
   }
 
   FoodSafetyGuide? _tryAnalyzeQuickItem({
@@ -1975,6 +2086,7 @@ class SafePlateState extends ChangeNotifier {
           sideDish: sideDish,
           details: details,
           portionLabel: _selectedPortion.shortLabel,
+          responseLanguage: _responseLanguage,
         );
         _lastAnalysisUsedAi = true;
         return aiGuide;
@@ -2017,6 +2129,7 @@ class SafePlateState extends ChangeNotifier {
           mimeType: mimeType,
           portionLabel: _selectedPortion.shortLabel,
           fallbackTitle: fallbackTitle,
+          responseLanguage: _responseLanguage,
         );
         _lastAnalysisUsedAi = true;
         return aiGuide;
@@ -2061,6 +2174,7 @@ class SafePlateState extends ChangeNotifier {
           activeConditions: activeConditions,
           veggiePreference: _veggiePreference,
           location: _location,
+          responseLanguage: _responseLanguage,
         );
         _lastAnalysisUsedAi = true;
         return;

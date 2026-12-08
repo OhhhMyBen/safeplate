@@ -536,4 +536,35 @@ void main() {
       expect(find.text('How to Cook It'), findsNothing);
     },
   );
+
+  test(
+    'Response language persists in SharedPreferences and localizes generated output',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+
+      final firstRun = SafePlateState(
+        connectivityProbe: () async => false,
+        initialConnectivity: ConnectivityStatus.offline,
+      );
+      await firstRun.loadFromPreferences();
+      expect(firstRun.responseLanguage, 'Simple English');
+
+      firstRun.setResponseLanguage('Tagalog');
+      expect(firstRun.isTagalogUi, isTrue);
+      expect(firstRun.uiText('Home', 'Tahanan'), 'Tahanan');
+
+      final tlGuide = firstRun.analyzeFood(dishName: 'Pork Adobo');
+      expect(
+        tlGuide.donts.any((d) => d.text.contains('Iwasan') || d.text.contains('Mataas')),
+        isTrue,
+      );
+
+      await Future<void>.delayed(Duration.zero);
+
+      final secondRun = SafePlateState();
+      await secondRun.loadFromPreferences();
+      expect(secondRun.responseLanguage, 'Tagalog');
+      expect(secondRun.isTagalogUi, isTrue);
+    },
+  );
 }

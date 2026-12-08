@@ -63,12 +63,18 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Profile & Settings',
+                  widget.state.uiText(
+                    'Profile & Settings',
+                    'Profile at Settings',
+                  ),
                   style: AppTypography.headlineLg(color: p.onBackground),
                 ),
                 const SizedBox(height: AppSpacing.gutterXs),
                 Text(
-                  'All data is stored locally on your phone.',
+                  widget.state.uiText(
+                    'All data is stored locally on your phone.',
+                    'Lahat ng data ay naka-save sa iyong telepono.',
+                  ),
                   style: AppTypography.bodySm(color: p.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.gutterLg),
@@ -221,6 +227,35 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       Text(
                         'Preview: Easy-to-read food Dos & Don\'ts.',
                         style: AppTypography.bodySm(color: p.textSecondary),
+                      ),
+                      Divider(height: 28, color: p.outline),
+                      Text(
+                        widget.state.uiText(
+                          'Response Language & Tone',
+                          'Wika ng App at Sagot',
+                        ),
+                        style: AppTypography.labelMd(color: p.onSurface),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterXs),
+                      Text(
+                        widget.state.uiText(
+                          'Choose Simple English, Taglish, or Tagalog for UI & food advice.',
+                          'Pumili ng Simple English, Taglish, o Tagalog para sa UI at payo sa pagkain.',
+                        ),
+                        style: AppTypography.bodySm(color: p.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                      Wrap(
+                        spacing: AppSpacing.gutterSm,
+                        runSpacing: AppSpacing.gutterSm,
+                        children: SafePlateState.responseLanguages.map((lang) {
+                          return SafePlateFilterChip(
+                            label: lang,
+                            compact: true,
+                            selected: widget.state.responseLanguage == lang,
+                            onTap: () => widget.state.setResponseLanguage(lang),
+                          );
+                        }).toList(),
                       ),
                     ],
                   ),

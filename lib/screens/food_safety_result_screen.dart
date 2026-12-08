@@ -93,8 +93,14 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                           Expanded(
                             child: Text(
                               _guide.isQuickItem
-                                  ? 'Quick Fruit / Snack Check'
-                                  : 'Food Safety Result',
+                                  ? widget.state.uiText(
+                                      'Quick Fruit / Snack Check',
+                                      'Mabilisang Pagsusuri',
+                                    )
+                                  : widget.state.uiText(
+                                      'Food Safety Result',
+                                      'Resulta ng Kaligtasan sa Pagkain',
+                                    ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -290,7 +296,10 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          'The Dos (How to make it safer)',
+                                          widget.state.uiText(
+                                            'The Dos (How to make it safer)',
+                                            'Mga Dapat Gawin (Para mas ligtas)',
+                                          ),
                                           style: AppTypography.titleMd(
                                             color: p.onPrimaryTint,
                                           ),
@@ -364,7 +373,10 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          "The Don'ts (Triggers for ${_guide.conditions.join(' & ')})",
+                                          widget.state.uiText(
+                                            "The Don'ts (Triggers for ${_guide.conditions.join(' & ')})",
+                                            "Mga Dapat Iwasan (${_guide.conditions.join(' & ')})",
+                                          ),
                                           style: AppTypography.titleMd(
                                             color: p.onDangerTint,
                                           ),
@@ -522,7 +534,10 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                         ),
                                         Expanded(
                                           child: Text(
-                                            'Ingredients',
+                                            widget.state.uiText(
+                                              'Ingredients',
+                                              'Mga Sangkap',
+                                            ),
                                             style: AppTypography.titleMd(
                                               color: p.onSurface,
                                             ),
@@ -581,7 +596,10 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                         ),
                                         Expanded(
                                           child: Text(
-                                            'How to Cook It',
+                                            widget.state.uiText(
+                                              'How to Cook It',
+                                              'Paano Lutuin',
+                                            ),
                                             style: AppTypography.titleMd(
                                               color: p.onSurface,
                                             ),

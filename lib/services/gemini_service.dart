@@ -50,6 +50,7 @@ class GeminiService {
     required String sideDish,
     required String details,
     required String portionLabel,
+    String responseLanguage = 'Simple English',
   }) async {
     final modelId = resolveModelId(selectedModel);
     final uri = Uri.parse(
@@ -64,6 +65,11 @@ class GeminiService {
     final prompt = '''
 You are SafePlate, a practical personal food-safety assistant.
 Analyze the following meal for a user with these overlapping conditions: ${condList.join(', ')}.
+
+Response Language & Tone: $responseLanguage
+- If "Simple English": use clear, warm, everyday English without medical jargon.
+- If "Taglish (Warm & Simple)": use a warm, natural Filipino-English mix (Taglish) that feels friendly and easy to understand.
+- If "Tagalog": write all advice, dos, donts, smartSwap description, safePortionTip, and cookingSteps in clear, natural Tagalog.
 
 User Profile:
 - Age: $age
@@ -182,6 +188,7 @@ Instructions:
     required String mimeType,
     required String portionLabel,
     String fallbackTitle = 'Scanned Label / Menu',
+    String responseLanguage = 'Simple English',
   }) async {
     final modelId = resolveModelId(selectedModel);
     final uri = Uri.parse(
@@ -193,6 +200,8 @@ Instructions:
 
     final prompt = '''
 You are SafePlate, a practical personal food-safety assistant helping a user (who may be near-sighted) read this photo of a food item, packaged nutrition/ingredients label, restaurant menu, or street-food stall.
+
+Response Language & Tone: $responseLanguage (write all user-facing fields—dos, donts, smartSwap, safePortionTip, cookingSteps—in this language and warm, simple tone).
 
 User Profile:
 - Age: $age
@@ -310,6 +319,7 @@ Instructions:
     required List<String> activeConditions,
     required VeggiePreference veggiePreference,
     required String location,
+    String responseLanguage = 'Simple English',
   }) async {
     final modelId = resolveModelId(selectedModel);
     final uri = Uri.parse(
@@ -324,6 +334,7 @@ Create one safe, practical home recipe using these kitchen ingredients: ${availa
 Active health conditions to protect: ${condList.join(', ')}.
 Vegetable preference: ${veggiePreference.dropdownLabel}.
 User location: $location.
+Response Language & Tone: $responseLanguage (write title, ingredients, steps, and missingItems in this language and warm, simple tone).
 
 Return structured JSON with:
 - badgeLabel: short uppercase badge (e.g. "100% CONDITION SAFE")

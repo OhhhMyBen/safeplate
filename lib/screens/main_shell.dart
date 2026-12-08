@@ -56,7 +56,7 @@ class MainShell extends StatelessWidget {
                       children: [
                         _NavTabItem(
                           icon: index == 0 ? Icons.home : Icons.home_outlined,
-                          label: 'Home',
+                          label: state.uiText('Home', 'Tahanan'),
                           selected: index == 0,
                           onTap: () => state.setTabIndex(0),
                         ),
@@ -64,7 +64,7 @@ class MainShell extends StatelessWidget {
                           icon: index == 1
                               ? Icons.medical_information
                               : Icons.medical_information_outlined,
-                          label: 'Condition Guide',
+                          label: state.uiText('Condition Guide', 'Gabay'),
                           selected: index == 1,
                           onTap: () => state.setTabIndex(1),
                         ),
@@ -72,7 +72,7 @@ class MainShell extends StatelessWidget {
                           icon: index == 2
                               ? Icons.bookmarks
                               : Icons.bookmarks_outlined,
-                          label: 'Saved',
+                          label: state.uiText('Saved', 'Naka-save'),
                           selected: index == 2,
                           onTap: () => state.setTabIndex(2),
                         ),
