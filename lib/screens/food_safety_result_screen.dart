@@ -324,39 +324,59 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                   ..._guide.donts.map(
                                     (tip) => Padding(
                                       padding: const EdgeInsets.only(
-                                        bottom: AppSpacing.gutterSm,
+                                        bottom: AppSpacing.gutterMd,
                                       ),
-                                      child: Row(
+                                      child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            '• ',
-                                            style: AppTypography.bodyMd(
-                                              color: p.onDangerTint,
-                                            ).copyWith(
-                                              fontWeight: FontWeight.w700,
+                                          if (tip.conditionTag.isNotEmpty) ...[
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: AppSpacing.gutterSm,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: p.danger
+                                                    .withValues(alpha: 0.16),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  AppRadii.full,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                tip.conditionTag,
+                                                style: AppTypography.labelSm(
+                                                  color: p.onDangerTint,
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
-                                            child: Text.rich(
-                                              TextSpan(
-                                                text: '${tip.boldLead} ',
+                                            const SizedBox(
+                                              height: AppSpacing.gutterXs,
+                                            ),
+                                          ],
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '• ',
                                                 style: AppTypography.bodyMd(
                                                   color: p.onDangerTint,
                                                 ).copyWith(
-                                                  fontWeight: FontWeight.w600,
+                                                  fontWeight: FontWeight.w700,
                                                 ),
-                                                children: [
-                                                  TextSpan(
-                                                    text: tip.detail,
-                                                    style: AppTypography.bodyMd(
-                                                      color: p.onDangerTint,
-                                                    ),
-                                                  ),
-                                                ],
                                               ),
-                                            ),
+                                              Expanded(
+                                                child: Text(
+                                                  tip.text,
+                                                  style: AppTypography.bodyMd(
+                                                    color: p.onDangerTint,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),

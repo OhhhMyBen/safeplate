@@ -70,6 +70,57 @@ class FoodTipItem {
       );
 }
 
+class FoodDontItem {
+  const FoodDontItem({
+    required this.text,
+    required this.conditionTag,
+  });
+
+  final String text;
+  final String conditionTag;
+
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        'conditionTag': conditionTag,
+      };
+
+  factory FoodDontItem.fromJson(Map<String, dynamic> json) {
+    if (json.containsKey('text') || json.containsKey('conditionTag')) {
+      return FoodDontItem(
+        text: (json['text'] as String?) ?? '',
+        conditionTag: (json['conditionTag'] as String?) ?? 'Trigger Warning',
+      );
+    }
+    // Backward compatibility with older saved guides using {boldLead, detail}
+    final boldLead = (json['boldLead'] as String?) ?? '';
+    final detail = (json['detail'] as String?) ?? '';
+    final combined = detail.isEmpty
+        ? boldLead
+        : (boldLead.isEmpty ? detail : '$boldLead $detail');
+    return FoodDontItem(
+      text: combined.trim(),
+      conditionTag: _inferConditionTag(boldLead),
+    );
+  }
+
+  static String _inferConditionTag(String lead) {
+    final lower = lead.toLowerCase();
+    if (lower.contains('high blood pressure')) {
+      return 'High Sodium • High Blood Pressure';
+    }
+    if (lower.contains('kidney')) {
+      return 'High Oxalate • Kidney Stones';
+    }
+    if (lower.contains('uti')) {
+      return 'Bladder Irritant • UTI';
+    }
+    if (lower.contains('acidic') || lower.contains('gerd')) {
+      return 'High Acid • GERD';
+    }
+    return 'Trigger Warning';
+  }
+}
+
 class LocalSmartSwap {
   const LocalSmartSwap({
     required this.savingsLabel,
@@ -123,7 +174,7 @@ class FoodSafetyGuide {
   final List<String> conditions;
   final String dateLabel;
   final List<FoodTipItem> dos;
-  final List<FoodTipItem> donts;
+  final List<FoodDontItem> donts;
   final LocalSmartSwap smartSwap;
   final List<String> ingredients;
   final List<String> cookingSteps;
@@ -181,7 +232,7 @@ class FoodSafetyGuide {
           .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
       donts: (json['donts'] as List? ?? const [])
-          .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map((e) => FoodDontItem.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList(),
       smartSwap: LocalSmartSwap.fromJson(
         Map<String, dynamic>.from(json['smartSwap'] as Map? ?? const {}),

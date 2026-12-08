@@ -78,7 +78,7 @@ Meal to Analyze:
 
 Instructions:
 1. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate the meal against EACH active condition separately (${condList.join(', ')}). If a dish is safe for one condition (e.g., Acidic / GERD) but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict among all active conditions (avoid > moderation > safe). Never average conflicting conditions to "safe".
-2. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, explicitly name which condition(s) triggered the warning (for example, boldLead: "[High Blood Pressure] High sodium in patis & soy sauce" or detail: "— triggers High Blood Pressure & Kidney Stones via excess sodium").
+2. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, set "conditionTag" to a concise tag naming the trigger and condition (e.g., "High Acid • GERD", "High Sodium • High Blood Pressure", "High Oxalate • Kidney Stones", "Bladder Irritant • UTI") and "text" to the clear actionable warning.
 3. Catch HIDDEN triggers across ALL active conditions simultaneously (e.g., soy sauce, patis, bagoong, canned meats, instant noodles for High Blood Pressure/Kidney Stones; oxalates/purines for Kidney Stones; caffeine/citrus/carbonation for UTI; acidity/grease/spice/coffee for Acidic / GERD).
 4. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
 5. Provide 2-3 practical "dos", 2-3 specific "donts", a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...").
@@ -133,7 +133,7 @@ Instructions:
         .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
     final donts = (jsonMap['donts'] as List? ?? const [])
-        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map((e) => FoodDontItem.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
     final smartSwap = LocalSmartSwap.fromJson(
       Map<String, dynamic>.from(jsonMap['smartSwap'] as Map? ?? const {}),
@@ -199,7 +199,7 @@ User Profile:
 Instructions:
 1. Identify the food product, dish, or menu item in "detectedDishTitle" and read any visible ingredients, sodium, sugar, caffeine, or nutrition facts.
 2. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate against EACH active condition separately (${condList.join(', ')}). If safe for one condition but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict (avoid > moderation > safe).
-3. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, explicitly name which condition(s) triggered the warning (e.g., "[High Blood Pressure] High sodium in seasoning packet").
+3. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, set "conditionTag" to a concise tag naming the trigger and condition (e.g., "High Acid • GERD", "High Sodium • High Blood Pressure", "High Oxalate • Kidney Stones", "Bladder Irritant • UTI") and "text" to the clear actionable warning.
 4. Suggest a "smartSwap" locally available in $location respecting ${veggiePreference.dropdownLabel}, list key "ingredients", and provide 6 clear step-by-step "cookingSteps" (or safe preparation steps if it is a packaged/ready-to-eat item).
 ''';
 
@@ -259,7 +259,7 @@ Instructions:
         .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
     final donts = (jsonMap['donts'] as List? ?? const [])
-        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map((e) => FoodDontItem.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
     final smartSwap = LocalSmartSwap.fromJson(
       Map<String, dynamic>.from(jsonMap['smartSwap'] as Map? ?? const {}),
@@ -409,10 +409,10 @@ Return structured JSON with:
         'type': 'ARRAY',
         'items': {
           'type': 'OBJECT',
-          'required': ['boldLead', 'detail'],
+          'required': ['text', 'conditionTag'],
           'properties': {
-            'boldLead': {'type': 'STRING'},
-            'detail': {'type': 'STRING'},
+            'text': {'type': 'STRING'},
+            'conditionTag': {'type': 'STRING'},
           },
         },
       },

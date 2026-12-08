@@ -254,8 +254,9 @@ void main() {
                     ],
                     'donts': [
                       {
-                        'boldLead': 'Hidden sodium in patis & soy glaze',
-                        'detail': 'spikes blood pressure and stresses kidneys.',
+                        'text':
+                            'Hidden sodium in patis & soy glaze spikes blood pressure and stresses kidneys.',
+                        'conditionTag': 'High Sodium • High Blood Pressure',
                       },
                     ],
                     'smartSwap': {
@@ -308,7 +309,11 @@ void main() {
       expect(state.lastAnalysisUsedAi, isTrue);
       expect(aiGuide.verdict, SafetyVerdict.avoid);
       expect(aiGuide.caloriesKcal, 510);
-      expect(aiGuide.donts.first.boldLead, contains('patis'));
+      expect(aiGuide.donts.first.text, contains('patis'));
+      expect(
+        aiGuide.donts.first.conditionTag,
+        'High Sodium • High Blood Pressure',
+      );
 
       // Offline -> automatically falls back to local rule-based engine
       // Strictest-constraint check: Steamed Fish is safe for GERD, but
@@ -322,7 +327,9 @@ void main() {
       expect(state.lastAnalysisUsedAi, isFalse);
       expect(offlineGuide.verdict, SafetyVerdict.avoid);
       expect(
-        offlineGuide.donts.any((d) => d.boldLead.contains('High Blood Pressure')),
+        offlineGuide.donts.any(
+          (d) => d.conditionTag == 'High Sodium • High Blood Pressure',
+        ),
         isTrue,
       );
 
@@ -362,8 +369,9 @@ void main() {
                     ],
                     'donts': [
                       {
-                        'boldLead': '[High Blood Pressure] 1,420mg sodium per pack',
-                        'detail': '— exceeds half the daily limit in one serving.',
+                        'text':
+                            '1,420mg sodium per pack exceeds half the daily limit in one serving.',
+                        'conditionTag': 'High Sodium • High Blood Pressure',
                       },
                     ],
                     'smartSwap': {
@@ -414,7 +422,43 @@ void main() {
       expect(state.lastAnalysisUsedAi, isTrue);
       expect(guide.dishTitle, 'Instant Beef Noodles (Seasoning Pack)');
       expect(guide.verdict, SafetyVerdict.avoid);
-      expect(guide.donts.first.boldLead, contains('High Blood Pressure'));
+      expect(
+        guide.donts.first.conditionTag,
+        'High Sodium • High Blood Pressure',
+      );
+
+      // Backward compatibility: older saved guides with {boldLead, detail}
+      final legacyGuide = FoodSafetyGuide.fromJson({
+        'id': 'legacy-1',
+        'dishTitle': 'Legacy Saved Dish',
+        'verdict': 'moderation',
+        'caloriesKcal': 400,
+        'portionLabel': '1 Regular Meal',
+        'conditions': ['Acidic'],
+        'dateLabel': 'Dec 1',
+        'dos': [
+          {'boldLead': 'Eat plain rice', 'detail': 'to buffer acidity.'},
+        ],
+        'donts': [
+          {
+            'boldLead': '[Acidic / GERD] Skip iced coffee',
+            'detail': '— triggers reflux.',
+          },
+        ],
+        'smartSwap': {
+          'savingsLabel': 'SWAP',
+          'title': 'Steamed Rice',
+          'description': 'Gentle.',
+          'ingredients': ['Rice'],
+        },
+        'ingredients': ['Rice'],
+        'cookingSteps': ['1. Steam rice.'],
+      });
+      expect(legacyGuide.donts.first.conditionTag, 'High Acid • GERD');
+      expect(
+        legacyGuide.donts.first.text,
+        '[Acidic / GERD] Skip iced coffee — triggers reflux.',
+      );
     },
   );
 }

@@ -106,7 +106,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 
 4.5 Food Safety Result  (food_safety_result_screen.dart)
     - Dish title, verdict badge, and calorie/portion pill.
-    - The Dos card and The Don'ts card.
+    - The Dos card and The Don'ts card (each Don't shows a conditionTag pill
+      such as "High Sodium • High Blood Pressure" or "High Acid • GERD").
     - Local Smart Swap card.
     - Ingredients card.
     - How to Cook It card (numbered, step-by-step instructions).

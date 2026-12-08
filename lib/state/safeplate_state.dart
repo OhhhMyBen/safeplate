@@ -105,9 +105,10 @@ class SafePlateState extends ChangeNotifier {
         ),
       ],
       donts: [
-        FoodTipItem(
-          boldLead: 'Skip calamansi or chili soy dip',
-          detail: 'citrus and capsaicin irritate both GERD lining and bladder.',
+        FoodDontItem(
+          text:
+              'Skip calamansi or chili soy dip — citrus and capsaicin irritate both stomach lining and bladder.',
+          conditionTag: 'High Acid • GERD',
         ),
       ],
       smartSwap: LocalSmartSwap(
@@ -163,17 +164,20 @@ class SafePlateState extends ChangeNotifier {
         ),
       ],
       donts: [
-        FoodTipItem(
-          boldLead: 'Skip iced coffee',
-          detail: '— caffeine irritates the bladder & triggers acid reflux.',
+        FoodDontItem(
+          text:
+              'Skip iced coffee — caffeine irritates the bladder & triggers acid reflux.',
+          conditionTag: 'Bladder Irritant • UTI',
         ),
-        FoodTipItem(
-          boldLead: 'Avoid spicy chili coating',
-          detail: '— capsaicin directly aggravates GERD lining.',
+        FoodDontItem(
+          text:
+              'Avoid spicy chili coating — capsaicin directly aggravates GERD lining.',
+          conditionTag: 'High Acid • GERD',
         ),
-        FoodTipItem(
-          boldLead: 'Limit salty gravy',
-          detail: '— high sodium increases urinary irritation.',
+        FoodDontItem(
+          text:
+              'Limit salty gravy — high sodium increases urinary irritation.',
+          conditionTag: 'High Sodium • UTI',
         ),
       ],
       smartSwap: LocalSmartSwap(
@@ -224,13 +228,15 @@ class SafePlateState extends ChangeNotifier {
         ),
       ],
       donts: [
-        FoodTipItem(
-          boldLead: 'Avoid drinking sour broth alone',
-          detail: '— high tamarind acidity can trigger reflux.',
+        FoodDontItem(
+          text:
+              'Avoid drinking sour broth alone — high tamarind acidity can trigger reflux.',
+          conditionTag: 'High Acid • GERD',
         ),
-        FoodTipItem(
-          boldLead: 'Skip patis with chili',
-          detail: '— fermented fish sauce + spice worsens irritation.',
+        FoodDontItem(
+          text:
+              'Skip patis with chili — fermented fish sauce + spice worsens irritation.',
+          conditionTag: 'High Sodium • GERD',
         ),
       ],
       smartSwap: LocalSmartSwap(
@@ -1140,7 +1146,7 @@ class SafePlateState extends ChangeNotifier {
     }
 
     var verdict = SafetyVerdict.safe;
-    final donts = <FoodTipItem>[];
+    final donts = <FoodDontItem>[];
     final dos = <FoodTipItem>[];
 
     if (hasGerd) {
@@ -1150,21 +1156,24 @@ class SafePlateState extends ChangeNotifier {
         verdict = strictest(verdict, SafetyVerdict.moderation);
       }
       if (hasAcidSpice) {
-        donts.add(const FoodTipItem(
-          boldLead: '[Acidic / GERD] Avoid spicy, sour & citrus triggers',
-          detail: '— capsaicin, vinegar, and calamansi directly irritate the stomach lining.',
+        donts.add(const FoodDontItem(
+          text:
+              'Avoid spicy, sour & citrus triggers — capsaicin, vinegar, and calamansi directly irritate the stomach lining.',
+          conditionTag: 'High Acid • GERD',
         ));
       }
       if (hasGrease) {
-        donts.add(const FoodTipItem(
-          boldLead: '[Acidic / GERD] Limit fried skin & heavy oil',
-          detail: '— high fat slows stomach emptying and increases acid reflux.',
+        donts.add(const FoodDontItem(
+          text:
+              'Limit fried skin & heavy oil — high fat slows stomach emptying and increases acid reflux.',
+          conditionTag: 'High Fat • GERD',
         ));
       }
       if (hasCaffeineSoda) {
-        donts.add(const FoodTipItem(
-          boldLead: '[Acidic / GERD] Skip coffee & carbonated soda',
-          detail: '— caffeine and fizz relax the esophageal valve and trigger heartburn.',
+        donts.add(const FoodDontItem(
+          text:
+              'Skip coffee & carbonated soda — caffeine and fizz relax the esophageal valve and trigger heartburn.',
+          conditionTag: 'Acid Trigger • GERD',
         ));
       }
     }
@@ -1176,15 +1185,17 @@ class SafePlateState extends ChangeNotifier {
         verdict = strictest(verdict, SafetyVerdict.moderation);
       }
       if (hasCaffeineSoda) {
-        donts.add(const FoodTipItem(
-          boldLead: '[UTI] Skip coffee & dark sodas',
-          detail: '— caffeine and carbonation irritate the bladder lining.',
+        donts.add(const FoodDontItem(
+          text:
+              'Skip coffee & dark sodas — caffeine and carbonation irritate the bladder lining.',
+          conditionTag: 'Bladder Irritant • UTI',
         ));
       }
       if (hasAcidSpice && !hasGerd) {
-        donts.add(const FoodTipItem(
-          boldLead: '[UTI] Avoid spicy chili & citrus dips',
-          detail: '— spices and concentrated acids worsen urinary burning.',
+        donts.add(const FoodDontItem(
+          text:
+              'Avoid spicy chili & citrus dips — spices and concentrated acids worsen urinary burning.',
+          conditionTag: 'Bladder Irritant • UTI',
         ));
       }
     }
@@ -1192,22 +1203,25 @@ class SafePlateState extends ChangeNotifier {
     if (hasHbp) {
       if (hasSevereSodium) {
         verdict = strictest(verdict, SafetyVerdict.avoid);
-        donts.add(const FoodTipItem(
-          boldLead: '[High Blood Pressure] Very high hidden sodium',
-          detail: '— patis, bagoong, soy sauce, or processed meats can spike blood pressure.',
+        donts.add(const FoodDontItem(
+          text:
+              'Very high hidden sodium — patis, bagoong, soy sauce, or processed meats can spike blood pressure.',
+          conditionTag: 'High Sodium • High Blood Pressure',
         ));
       } else if (hasModerateSodium) {
         verdict = strictest(verdict, SafetyVerdict.moderation);
-        donts.add(const FoodTipItem(
-          boldLead: '[High Blood Pressure] Watch hidden sodium',
-          detail: '— soy sauce, patis, and salty gravy raise blood pressure; request unsalted prep.',
+        donts.add(const FoodDontItem(
+          text:
+              'Watch hidden sodium — soy sauce, patis, and salty gravy raise blood pressure; request unsalted prep.',
+          conditionTag: 'High Sodium • High Blood Pressure',
         ));
       }
       if (hasCaffeineSoda) {
         verdict = strictest(verdict, SafetyVerdict.moderation);
-        donts.add(const FoodTipItem(
-          boldLead: '[High Blood Pressure] Limit caffeine & energy drinks',
-          detail: '— can cause temporary blood pressure spikes.',
+        donts.add(const FoodDontItem(
+          text:
+              'Limit caffeine & energy drinks — can cause temporary blood pressure spikes.',
+          conditionTag: 'Caffeine • High Blood Pressure',
         ));
       }
     }
@@ -1215,15 +1229,17 @@ class SafePlateState extends ChangeNotifier {
     if (hasKidney) {
       if (hasSevereSodium || (hasOxalate && hasModerateSodium)) {
         verdict = strictest(verdict, SafetyVerdict.avoid);
-        donts.add(const FoodTipItem(
-          boldLead: '[Kidney Stones] High sodium & oxalate load',
-          detail: '— excess salt increases urinary calcium and stone risk.',
+        donts.add(const FoodDontItem(
+          text:
+              'High sodium & oxalate load — excess salt increases urinary calcium and stone risk.',
+          conditionTag: 'High Oxalate • Kidney Stones',
         ));
       } else if (hasModerateSodium || hasOxalate) {
         verdict = strictest(verdict, SafetyVerdict.moderation);
-        donts.add(const FoodTipItem(
-          boldLead: '[Kidney Stones] Moderate sodium & dark colas',
-          detail: '— reduce salty sauces and drink extra plain water to flush minerals.',
+        donts.add(const FoodDontItem(
+          text:
+              'Moderate sodium & dark colas — reduce salty sauces and drink extra plain water to flush minerals.',
+          conditionTag: 'High Sodium • Kidney Stones',
         ));
       }
     }
@@ -1232,14 +1248,16 @@ class SafePlateState extends ChangeNotifier {
     if (donts.isEmpty) {
       if (hasAcidSpice || hasCaffeineSoda || hasGrease) {
         verdict = strictest(verdict, SafetyVerdict.moderation);
-        donts.add(const FoodTipItem(
-          boldLead: 'Limit heavy spice, grease & caffeine',
-          detail: '— keep seasoning mild to avoid digestive or urinary irritation.',
+        donts.add(const FoodDontItem(
+          text:
+              'Limit heavy spice, grease & caffeine — keep seasoning mild to avoid digestive or urinary irritation.',
+          conditionTag: 'Trigger Warning • General',
         ));
       } else {
-        donts.add(const FoodTipItem(
-          boldLead: 'Avoid adding chili, patis, or calamansi dip',
-          detail: '— extra acid, spice, or sodium can trigger hidden flare-ups.',
+        donts.add(const FoodDontItem(
+          text:
+              'Avoid adding chili, patis, or calamansi dip — extra acid, spice, or sodium can trigger hidden flare-ups.',
+          conditionTag: 'Seasoning Caution • General',
         ));
       }
     }
