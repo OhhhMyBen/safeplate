@@ -41,12 +41,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _checkFood({String? presetDish, String? presetSide}) {
-    final guide = widget.state.analyzeFood(
+  Future<void> _checkFood({String? presetDish, String? presetSide}) async {
+    final guide = await widget.state.analyzeFoodAsync(
       dishName: presetDish ?? _dishController.text,
       sideDish: presetSide ?? _sideController.text,
       details: _detailsController.text,
     );
+    if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => FoodSafetyResultScreen(
@@ -295,9 +296,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: AppSpacing.gutterMd),
                       SafePlatePrimaryButton(
-                        label: "Check Dos, Don'ts & Calories",
+                        label: widget.state.isAnalyzing
+                            ? 'Analyzing with SafePlate...'
+                            : "Check Dos, Don'ts & Calories",
                         icon: Icons.verified_user_outlined,
-                        onPressed: () => _checkFood(),
+                        onPressed:
+                            widget.state.isAnalyzing ? null : () => _checkFood(),
                       ),
                     ],
                   ),

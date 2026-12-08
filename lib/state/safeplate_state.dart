@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/safeplate_models.dart';
 import '../services/connectivity_probe.dart';
+import '../services/gemini_service.dart';
 import '../theme/safeplate_theme.dart';
 
 enum ConnectivityStatus { checking, online, offline }
@@ -12,15 +13,20 @@ class SafePlateState extends ChangeNotifier {
     Future<bool> Function()? connectivityProbe,
     ConnectivityStatus initialConnectivity = ConnectivityStatus.checking,
     DateTime Function()? clock,
+    GeminiService? geminiService,
   })  : _connectivityProbe =
             connectivityProbe ?? (() => probeInternetConnection()),
         _connectivityStatus = initialConnectivity,
-        _clock = clock ?? DateTime.now;
+        _clock = clock ?? DateTime.now,
+        _geminiService = geminiService ?? GeminiService();
 
   final Future<bool> Function() _connectivityProbe;
   final DateTime Function() _clock;
+  final GeminiService _geminiService;
   ConnectivityStatus _connectivityStatus;
   bool _isCheckingConnectivity = false;
+  bool _isAnalyzing = false;
+  bool _lastAnalysisUsedAi = false;
 
   // Onboarding & Navigation & Theme
   bool _hasCompletedSetup = false;
@@ -500,6 +506,8 @@ class SafePlateState extends ChangeNotifier {
   bool get isOnline => _connectivityStatus == ConnectivityStatus.online;
   bool get isOffline => _connectivityStatus == ConnectivityStatus.offline;
   bool get isCheckingConnectivity => _isCheckingConnectivity;
+  bool get isAnalyzing => _isAnalyzing;
+  bool get lastAnalysisUsedAi => _lastAnalysisUsedAi;
   bool get hasCompletedSetup => _hasCompletedSetup;
   int get selectedTabIndex => _selectedTabIndex;
   SafePlateThemeMode get themeMode => _themeMode;
@@ -1018,13 +1026,24 @@ class SafePlateState extends ChangeNotifier {
         : '$cleanDish & ${sideDish.trim()}';
     final lower = '$combined $details'.toLowerCase();
 
+    final hasSodiumTrigger = lower.contains('soy sauce') ||
+        lower.contains('patis') ||
+        lower.contains('bagoong') ||
+        lower.contains('salty') ||
+        lower.contains('canned') ||
+        lower.contains('noodles') ||
+        lower.contains('adobo');
+
     final hasTrigger = lower.contains('spicy') ||
         lower.contains('fried') ||
         lower.contains('coffee') ||
         lower.contains('chili') ||
         lower.contains('soda') ||
         lower.contains('vinegar') ||
-        lower.contains('sour');
+        lower.contains('sour') ||
+        (hasSodiumTrigger &&
+            (activeConditions.contains('High Blood Pressure') ||
+                activeConditions.contains('Kidney Stones')));
 
     final isExtreme = lower.contains('chili') && lower.contains('coffee') &&
         lower.contains('soda');
@@ -1147,6 +1166,94 @@ class SafePlateState extends ChangeNotifier {
     );
 
     return newGuide;
+  }
+
+  /// Uses the real Gemini API with Structured Outputs when online and an API
+  /// key is configured; automatically falls back to [analyzeFood] offline or
+  /// if the request fails.
+  Future<FoodSafetyGuide> analyzeFoodAsync({
+    required String dishName,
+    String sideDish = '',
+    String details = '',
+  }) async {
+    final cleanDish = dishName.trim().isEmpty
+        ? 'Spicy Fried Chicken & Iced Coffee'
+        : dishName.trim();
+
+    if (isOnline && _apiKey.trim().isNotEmpty) {
+      _isAnalyzing = true;
+      notifyListeners();
+      try {
+        final aiGuide = await _geminiService.analyzeFood(
+          apiKey: _apiKey,
+          selectedModel: _selectedModel,
+          age: _age,
+          activeConditions: activeConditions,
+          veggiePreference: _veggiePreference,
+          location: _location,
+          dishName: cleanDish,
+          sideDish: sideDish,
+          details: details,
+          portionLabel: _selectedPortion.shortLabel,
+        );
+        _lastAnalysisUsedAi = true;
+        return aiGuide;
+      } catch (_) {
+        _lastAnalysisUsedAi = false;
+      } finally {
+        _isAnalyzing = false;
+        notifyListeners();
+      }
+    } else {
+      _lastAnalysisUsedAi = false;
+    }
+
+    return analyzeFood(
+      dishName: cleanDish,
+      sideDish: sideDish,
+      details: details,
+    );
+  }
+
+  Future<bool> testGeminiApiKey() async {
+    final online = await checkConnectivity();
+    if (!online || _apiKey.trim().isEmpty) return false;
+    return _geminiService.testApiKey(
+      apiKey: _apiKey,
+      selectedModel: _selectedModel,
+    );
+  }
+
+  Future<void> generateKitchenRecipeAsync() async {
+    final items = _kitchenIngredients.isEmpty
+        ? ['Chicken Breast', 'White Rice']
+        : _kitchenIngredients;
+
+    if (isOnline && _apiKey.trim().isNotEmpty) {
+      _isAnalyzing = true;
+      notifyListeners();
+      try {
+        _currentKitchenRecipe = await _geminiService.generateKitchenRecipe(
+          apiKey: _apiKey,
+          selectedModel: _selectedModel,
+          availableIngredients: items,
+          activeConditions: activeConditions,
+          veggiePreference: _veggiePreference,
+          location: _location,
+        );
+        _lastAnalysisUsedAi = true;
+        return;
+      } catch (_) {
+        _lastAnalysisUsedAi = false;
+      } finally {
+        _isAnalyzing = false;
+        notifyListeners();
+      }
+    } else {
+      _lastAnalysisUsedAi = false;
+    }
+
+    generateKitchenRecipe();
   }
 
   void _persistSavedGuides() {

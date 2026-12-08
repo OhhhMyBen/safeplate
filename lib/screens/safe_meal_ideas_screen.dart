@@ -127,11 +127,12 @@ class SafeMealIdeasScreen extends StatelessWidget {
                               bottom: AppSpacing.gutterMd,
                             ),
                             child: SafePlateCard(
-                              onTap: () {
-                                final guide = state.analyzeFood(
+                              onTap: () async {
+                                final guide = await state.analyzeFoodAsync(
                                   dishName: item.dishName,
                                   sideDish: item.sideDish,
                                 );
+                                if (!context.mounted) return;
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (_) => FoodSafetyResultScreen(

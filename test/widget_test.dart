@@ -1,7 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:safeplate/main.dart';
+import 'package:safeplate/models/safeplate_models.dart';
+import 'package:safeplate/services/gemini_service.dart';
 import 'package:safeplate/state/safeplate_state.dart';
 import 'package:safeplate/theme/safeplate_theme.dart';
 
@@ -17,9 +22,18 @@ void main() {
     });
 
     bool mockOnline = false;
+    final mockGemini = GeminiService(
+      client: MockClient((request) async {
+        if (request.method == 'GET') {
+          return http.Response('{}', 200);
+        }
+        return http.Response('{}', 500);
+      }),
+    );
     final state = SafePlateState(
       connectivityProbe: () async => mockOnline,
       initialConnectivity: ConnectivityStatus.offline,
+      geminiService: mockGemini,
     );
     await tester.pumpWidget(SafePlateApp(initialState: state));
     await tester.pumpAndSettle();
@@ -202,6 +216,94 @@ void main() {
         nextDayRestart.marketItems.any((m) => m.name == 'Fresh ginger'),
         isTrue,
       );
+    },
+  );
+
+  test(
+    'Gemini Structured Outputs parse cleanly and fall back to local rules offline',
+    () async {
+      final structuredResponse = {
+        'candidates': [
+          {
+            'content': {
+              'parts': [
+                {
+                  'text': jsonEncode({
+                    'verdict': 'avoid',
+                    'caloriesKcal': 510,
+                    'dos': [
+                      {
+                        'boldLead': 'Request no patis or soy sauce',
+                        'detail': 'to keep sodium safe for High Blood Pressure.',
+                      },
+                    ],
+                    'donts': [
+                      {
+                        'boldLead': 'Hidden sodium in patis & soy glaze',
+                        'detail': 'spikes blood pressure and stresses kidneys.',
+                      },
+                    ],
+                    'smartSwap': {
+                      'savingsLabel': 'LOCAL SMART SWAP • LOW SODIUM',
+                      'title': 'Steamed Calamansi-Free Bangus (~340 kcal)',
+                      'description': 'Naturally low sodium and gentle on GERD.',
+                      'ingredients': ['Bangus fillet', 'Ginger', 'White rice'],
+                    },
+                    'ingredients': [
+                      '180g bangus fillet',
+                      '2 slices ginger',
+                      '1 cup steamed white rice',
+                    ],
+                    'cookingSteps': [
+                      '1. Prep fish and ginger.',
+                      '2. Steam for 8 minutes without soy sauce or patis.',
+                    ],
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      };
+
+      bool isOnline = true;
+      final mockGemini = GeminiService(
+        client: MockClient((request) async {
+          return http.Response(
+            jsonEncode(structuredResponse),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+
+      final state = SafePlateState(
+        connectivityProbe: () async => isOnline,
+        initialConnectivity: ConnectivityStatus.online,
+        geminiService: mockGemini,
+      );
+      state.setApiKey('AIzaSyValidTestKey123');
+      state.toggleCondition('High Blood Pressure', true);
+
+      // Online with API key -> uses Gemini Structured Outputs
+      final aiGuide = await state.analyzeFoodAsync(
+        dishName: 'Chicken Adobo',
+        sideDish: 'Patis Dip',
+      );
+      expect(state.lastAnalysisUsedAi, isTrue);
+      expect(aiGuide.verdict, SafetyVerdict.avoid);
+      expect(aiGuide.caloriesKcal, 510);
+      expect(aiGuide.donts.first.boldLead, contains('patis'));
+
+      // Offline -> automatically falls back to local rule-based engine
+      isOnline = false;
+      await state.checkConnectivity();
+      final offlineGuide = await state.analyzeFoodAsync(
+        dishName: 'Chicken Adobo',
+        sideDish: 'Patis Dip',
+      );
+      expect(state.lastAnalysisUsedAi, isFalse);
+      expect(offlineGuide.verdict, SafetyVerdict.moderation);
     },
   );
 }

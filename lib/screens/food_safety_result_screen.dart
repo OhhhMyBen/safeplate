@@ -183,6 +183,38 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                     ],
                                   ),
                                 ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.gutterMd,
+                                    vertical: AppSpacing.gutterXs,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: p.surfaceVariant,
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadii.full),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        widget.state.lastAnalysisUsedAi
+                                            ? Icons.auto_awesome
+                                            : Icons.offline_pin_outlined,
+                                        size: 14,
+                                        color: p.accentText,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        widget.state.lastAnalysisUsedAi
+                                            ? 'Gemini AI'
+                                            : 'Offline Rules',
+                                        style: AppTypography.labelSm(
+                                          color: p.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
@@ -656,16 +688,21 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                         children: [
                           Expanded(
                             child: SafePlateSecondaryButton(
-                              label: 'Regenerate',
+                              label: widget.state.isAnalyzing
+                                  ? 'Updating...'
+                                  : 'Regenerate',
                               icon: Icons.refresh,
                               fullWidth: true,
-                              onPressed: () {
-                                setState(() {
-                                  _guide = widget.state.analyzeFood(
-                                    dishName: _guide.dishTitle,
-                                  );
-                                });
-                              },
+                              onPressed: widget.state.isAnalyzing
+                                  ? null
+                                  : () async {
+                                      final updated = await widget.state
+                                          .analyzeFoodAsync(
+                                        dishName: _guide.dishTitle,
+                                      );
+                                      if (!mounted) return;
+                                      setState(() => _guide = updated);
+                                    },
                             ),
                           ),
                           const SizedBox(width: AppSpacing.gutterMd),

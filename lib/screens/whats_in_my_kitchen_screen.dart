@@ -237,10 +237,13 @@ class _WhatsInMyKitchenScreenState extends State<WhatsInMyKitchenScreen> {
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
                                   SafePlatePrimaryButton(
-                                    label: 'Generate Safe Recipe & Calories',
+                                    label: widget.state.isAnalyzing
+                                        ? 'Generating Safe Recipe...'
+                                        : 'Generate Safe Recipe & Calories',
                                     icon: Icons.soup_kitchen_outlined,
-                                    onPressed:
-                                        widget.state.generateKitchenRecipe,
+                                    onPressed: widget.state.isAnalyzing
+                                        ? null
+                                        : widget.state.generateKitchenRecipeAsync,
                                   ),
                                 ],
                               ),

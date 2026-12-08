@@ -30,7 +30,9 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 --------------------------------------------------------------------------------
   - Flutter (Dart 3.13+), Material 3
   - google_fonts        : Plus Jakarta Sans (headings) and Inter (body text)
-  - shared_preferences  : saves setup status, API key, and some settings
+  - shared_preferences  : saves setup status, API key, conditions, guides,
+                          hydration, kitchen, and market list
+  - http                : calls Gemini REST API with JSON Structured Outputs
   - State management    : one ChangeNotifier (SafePlateState) with
                           ListenableBuilder; no extra state package
 
@@ -51,6 +53,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
                                       verdict badge, input style)
     services/connectivity_probe*.dart Online/offline check (mobile/desktop
                                       and web versions)
+    services/gemini_service.dart      Gemini API client with JSON Schema
+                                      Structured Outputs & key verification
     screens/                          All screens (see section 4)
   test/widget_test.dart               Widget and persistence tests
 
@@ -172,20 +176,20 @@ NOT saved (reset every time the app restarts):
 
 7. LIMITATIONS
 --------------------------------------------------------------------------------
-  1. NO REAL AI YET. The Gemini API key is stored but never sent to Gemini.
-     All verdicts, Dos/Don'ts, calories, smart swaps, recipes, and cooking
-     steps come from built-in keyword rules and sample data inside
-     safeplate_state.dart. For example, words like "spicy", "fried",
-     "coffee", "chili", "soda", "vinegar", or "sour" trigger MODERATION.
-     Results for many dishes will be generic.
+  1. OFFLINE FALLBACK USES KEYWORD RULES. When online with a valid Gemini API
+     key, SafePlate calls Gemini (gemini-2.5-flash / gemini-2.5-pro) using
+     JSON Schema Structured Outputs to catch hidden triggers (like sodium in
+     patis/soy sauce for High Blood Pressure). When offline or without a key,
+     it automatically falls back to local keyword rules and sample data in
+     safeplate_state.dart.
 
-  2. "Test Key" only checks that the key starts with "AIza" and that the
-     device is online. It does not confirm the key works with Google.
+  2. "Test Key" checks both internet connectivity and sends a lightweight GET
+     request to the Gemini models endpoint to verify the key with Google.
 
-  3. The model selector is display-only; it does not change any behavior.
+  3. The model selector switches between gemini-2.5-flash and gemini-2.5-pro
+     for live Gemini calls; it has no effect in offline fallback mode.
 
-  4. Calories are rough estimates based on portion size and trigger words,
-     not real nutrition data.
+  4. Calories are AI or rule-based estimates, not lab-measured nutrition data.
 
   5. Built-in care guides exist only for UTI, Kidney Stones, and
      Acidic / GERD. High Blood Pressure and custom conditions (e.g. Gout)

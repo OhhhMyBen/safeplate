@@ -521,31 +521,35 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 : () async {
                                     final messenger =
                                         ScaffoldMessenger.of(context);
-                                    final online = await widget.state
-                                        .checkConnectivity();
-                                    final hasKey = widget.state.apiKey
+                                    final valid =
+                                        await widget.state.testGeminiApiKey();
+                                    final online = widget.state.isOnline;
+                                    final hasFormat = widget.state.apiKey
                                         .startsWith('AIza');
                                     messenger.showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          !hasKey
+                                          !hasFormat
                                               ? 'Key format looks invalid. Check Google AI Studio.'
-                                              : (online
-                                                  ? 'Online & Gemini API key format verified.'
-                                                  : 'Device is offline — key saved locally for when you reconnect.'),
+                                              : (!online
+                                                  ? 'Device is offline — key saved locally for when you reconnect.'
+                                                  : (valid
+                                                      ? 'Gemini API key verified with Google!'
+                                                      : 'Gemini rejected this key. Please check Google AI Studio.')),
                                           style: AppTypography.bodyMd(
-                                            color: !hasKey
+                                            color: !hasFormat || (online && !valid)
                                                 ? p.onDangerTint
                                                 : (online
                                                     ? p.onPrimaryTint
                                                     : p.onWarningTint),
                                           ),
                                         ),
-                                        backgroundColor: !hasKey
-                                            ? p.dangerTint
-                                            : (online
-                                                ? p.primaryTint
-                                                : p.warningTint),
+                                        backgroundColor:
+                                            !hasFormat || (online && !valid)
+                                                ? p.dangerTint
+                                                : (online
+                                                    ? p.primaryTint
+                                                    : p.warningTint),
                                         behavior: SnackBarBehavior.floating,
                                       ),
                                     );

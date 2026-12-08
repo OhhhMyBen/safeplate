@@ -1,0 +1,338 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/safeplate_models.dart';
+
+class GeminiService {
+  GeminiService({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  static String resolveModelId(String selectedModelLabel) {
+    if (selectedModelLabel.toLowerCase().contains('pro')) {
+      return 'gemini-2.5-pro';
+    }
+    return 'gemini-2.5-flash';
+  }
+
+  /// Verifies that [apiKey] is accepted by the Gemini API for [selectedModel].
+  Future<bool> testApiKey({
+    required String apiKey,
+    required String selectedModel,
+  }) async {
+    final trimmed = apiKey.trim();
+    if (trimmed.isEmpty) return false;
+    final modelId = resolveModelId(selectedModel);
+    final uri = Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/$modelId?key=$trimmed',
+    );
+    try {
+      final response =
+          await _client.get(uri).timeout(const Duration(seconds: 6));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Calls Gemini with Structured Outputs (`responseSchema`) to analyze a meal
+  /// for overlapping health conditions and hidden triggers (sodium, oxalates,
+  /// caffeine, acidity, etc.).
+  Future<FoodSafetyGuide> analyzeFood({
+    required String apiKey,
+    required String selectedModel,
+    required int age,
+    required List<String> activeConditions,
+    required VeggiePreference veggiePreference,
+    required String location,
+    required String dishName,
+    required String sideDish,
+    required String details,
+    required String portionLabel,
+  }) async {
+    final modelId = resolveModelId(selectedModel);
+    final uri = Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/$modelId:generateContent?key=${apiKey.trim()}',
+    );
+
+    final combinedDish =
+        sideDish.trim().isEmpty ? dishName.trim() : '${dishName.trim()} & ${sideDish.trim()}';
+    final condList =
+        activeConditions.isEmpty ? ['General Wellness'] : activeConditions;
+
+    final prompt = '''
+You are SafePlate, a practical personal food-safety assistant.
+Analyze the following meal for a user with these overlapping conditions: ${condList.join(', ')}.
+
+User Profile:
+- Age: $age
+- Vegetable Preference: ${veggiePreference.dropdownLabel}
+- Location: $location
+
+Meal to Analyze:
+- Dish: $dishName
+- Side Dish / Drink: ${sideDish.trim().isEmpty ? 'None' : sideDish.trim()}
+- Extra Details: ${details.trim().isEmpty ? 'None' : details.trim()}
+- Portion Size: $portionLabel
+
+Instructions:
+1. Catch HIDDEN triggers across ALL active conditions simultaneously (for example: high sodium in soy sauce, patis/fish sauce, bagoong, canned meats, instant noodles for High Blood Pressure or Kidney Stones; oxalates/purines for Kidney Stones; caffeine/citrus/carbonation for UTI; acidity/grease/spice/coffee for Acidic / GERD).
+2. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
+3. Provide 2-3 practical "dos", 2-3 specific "donts" explaining WHY each ingredient triggers a condition, a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...").
+''';
+
+    final body = {
+      'contents': [
+        {
+          'parts': [
+            {'text': prompt},
+          ],
+        },
+      ],
+      'generationConfig': {
+        'responseMimeType': 'application/json',
+        'responseSchema': _foodAnalysisSchema,
+      },
+    };
+
+    final response = await _client
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode != 200) {
+      throw Exception('Gemini API error (${response.statusCode})');
+    }
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final candidates = decoded['candidates'] as List?;
+    if (candidates == null || candidates.isEmpty) {
+      throw Exception('Gemini returned no candidates');
+    }
+    final content = candidates.first['content'] as Map<String, dynamic>?;
+    final parts = content?['parts'] as List?;
+    final rawText = parts?.first['text'] as String?;
+    if (rawText == null || rawText.trim().isEmpty) {
+      throw Exception('Gemini returned empty structured output');
+    }
+
+    final jsonMap = jsonDecode(rawText) as Map<String, dynamic>;
+    final verdictStr = (jsonMap['verdict'] as String? ?? 'moderation').toLowerCase();
+    final verdict = SafetyVerdict.values.firstWhere(
+      (v) => v.name == verdictStr,
+      orElse: () => SafetyVerdict.moderation,
+    );
+
+    final dos = (jsonMap['dos'] as List? ?? const [])
+        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final donts = (jsonMap['donts'] as List? ?? const [])
+        .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
+    final smartSwap = LocalSmartSwap.fromJson(
+      Map<String, dynamic>.from(jsonMap['smartSwap'] as Map? ?? const {}),
+    );
+    final ingredients =
+        List<String>.from(jsonMap['ingredients'] as List? ?? const []);
+    final cookingSteps =
+        List<String>.from(jsonMap['cookingSteps'] as List? ?? const []);
+    final calories = (jsonMap['caloriesKcal'] as num?)?.round() ?? 400;
+
+    return FoodSafetyGuide(
+      id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+      dishTitle: combinedDish,
+      verdict: verdict,
+      caloriesKcal: calories,
+      portionLabel: portionLabel,
+      conditions: activeConditions.map((c) {
+        return c.startsWith('Acidic') ? 'Acidic' : c;
+      }).toList(),
+      dateLabel: 'Today',
+      dos: dos,
+      donts: donts,
+      smartSwap: smartSwap,
+      ingredients: ingredients,
+      cookingSteps: cookingSteps,
+    );
+  }
+
+  /// Calls Gemini with Structured Outputs (`responseSchema`) to build a safe
+  /// recipe from the user's available kitchen ingredients.
+  Future<KitchenRecipeResult> generateKitchenRecipe({
+    required String apiKey,
+    required String selectedModel,
+    required List<String> availableIngredients,
+    required List<String> activeConditions,
+    required VeggiePreference veggiePreference,
+    required String location,
+  }) async {
+    final modelId = resolveModelId(selectedModel);
+    final uri = Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/$modelId:generateContent?key=${apiKey.trim()}',
+    );
+
+    final condList =
+        activeConditions.isEmpty ? ['General Wellness'] : activeConditions;
+
+    final prompt = '''
+Create one safe, practical home recipe using these kitchen ingredients: ${availableIngredients.join(', ')}.
+Active health conditions to protect: ${condList.join(', ')}.
+Vegetable preference: ${veggiePreference.dropdownLabel}.
+User location: $location.
+
+Return structured JSON with:
+- badgeLabel: short uppercase badge (e.g. "100% CONDITION SAFE")
+- caloriesLabel: estimated calories (e.g. "~420 kcal")
+- title: clear dish name
+- ingredients: 4-6 ingredients with measurements
+- steps: 6 complete step-by-step cooking instructions ("1. ...")
+- missingItems: 1-3 optional pantry/hydration items to add to a market list
+''';
+
+    final body = {
+      'contents': [
+        {
+          'parts': [
+            {'text': prompt},
+          ],
+        },
+      ],
+      'generationConfig': {
+        'responseMimeType': 'application/json',
+        'responseSchema': _kitchenRecipeSchema,
+      },
+    };
+
+    final response = await _client
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode != 200) {
+      throw Exception('Gemini API error (${response.statusCode})');
+    }
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    final candidates = decoded['candidates'] as List?;
+    if (candidates == null || candidates.isEmpty) {
+      throw Exception('Gemini returned no candidates');
+    }
+    final content = candidates.first['content'] as Map<String, dynamic>?;
+    final parts = content?['parts'] as List?;
+    final rawText = parts?.first['text'] as String?;
+    if (rawText == null || rawText.trim().isEmpty) {
+      throw Exception('Gemini returned empty structured output');
+    }
+
+    final jsonMap = jsonDecode(rawText) as Map<String, dynamic>;
+    return KitchenRecipeResult(
+      badgeLabel:
+          (jsonMap['badgeLabel'] as String?) ?? '100% CONDITION SAFE',
+      caloriesLabel: (jsonMap['caloriesLabel'] as String?) ?? '~400 kcal',
+      title: (jsonMap['title'] as String?) ?? 'Condition-Safe Home Bowl',
+      ingredients:
+          List<String>.from(jsonMap['ingredients'] as List? ?? const []),
+      steps: List<String>.from(jsonMap['steps'] as List? ?? const []),
+      missingItems:
+          List<String>.from(jsonMap['missingItems'] as List? ?? const []),
+    );
+  }
+
+  static const Map<String, dynamic> _foodAnalysisSchema = {
+    'type': 'OBJECT',
+    'required': [
+      'verdict',
+      'caloriesKcal',
+      'dos',
+      'donts',
+      'smartSwap',
+      'ingredients',
+      'cookingSteps',
+    ],
+    'properties': {
+      'verdict': {
+        'type': 'STRING',
+        'enum': ['safe', 'moderation', 'avoid'],
+      },
+      'caloriesKcal': {'type': 'INTEGER'},
+      'dos': {
+        'type': 'ARRAY',
+        'items': {
+          'type': 'OBJECT',
+          'required': ['boldLead', 'detail'],
+          'properties': {
+            'boldLead': {'type': 'STRING'},
+            'detail': {'type': 'STRING'},
+          },
+        },
+      },
+      'donts': {
+        'type': 'ARRAY',
+        'items': {
+          'type': 'OBJECT',
+          'required': ['boldLead', 'detail'],
+          'properties': {
+            'boldLead': {'type': 'STRING'},
+            'detail': {'type': 'STRING'},
+          },
+        },
+      },
+      'smartSwap': {
+        'type': 'OBJECT',
+        'required': ['savingsLabel', 'title', 'description', 'ingredients'],
+        'properties': {
+          'savingsLabel': {'type': 'STRING'},
+          'title': {'type': 'STRING'},
+          'description': {'type': 'STRING'},
+          'ingredients': {
+            'type': 'ARRAY',
+            'items': {'type': 'STRING'},
+          },
+        },
+      },
+      'ingredients': {
+        'type': 'ARRAY',
+        'items': {'type': 'STRING'},
+      },
+      'cookingSteps': {
+        'type': 'ARRAY',
+        'items': {'type': 'STRING'},
+      },
+    },
+  };
+
+  static const Map<String, dynamic> _kitchenRecipeSchema = {
+    'type': 'OBJECT',
+    'required': [
+      'badgeLabel',
+      'caloriesLabel',
+      'title',
+      'ingredients',
+      'steps',
+      'missingItems',
+    ],
+    'properties': {
+      'badgeLabel': {'type': 'STRING'},
+      'caloriesLabel': {'type': 'STRING'},
+      'title': {'type': 'STRING'},
+      'ingredients': {
+        'type': 'ARRAY',
+        'items': {'type': 'STRING'},
+      },
+      'steps': {
+        'type': 'ARRAY',
+        'items': {'type': 'STRING'},
+      },
+      'missingItems': {
+        'type': 'ARRAY',
+        'items': {'type': 'STRING'},
+      },
+    },
+  };
+}
