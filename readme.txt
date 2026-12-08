@@ -38,6 +38,7 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
                           hydration, kitchen, and market list
   - http                : calls Gemini REST API with JSON Structured Outputs
   - image_picker        : camera/gallery photo capture for label & menu scans
+  - speech_to_text      : hands-free voice input on Android
   - State management    : one ChangeNotifier (SafePlateState) with
                           ListenableBuilder; no extra state package
 
