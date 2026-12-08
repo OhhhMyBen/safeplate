@@ -47,6 +47,7 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 
 3. PROJECT STRUCTURE
 --------------------------------------------------------------------------------
+  assets/images/logo.jpg              App logo & Android launcher icon source
   lib/
     main.dart                         App entry; loads saved settings, then
                                       shows Setup or the main app

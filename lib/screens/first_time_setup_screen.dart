@@ -127,18 +127,26 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                             Column(
                               children: [
                                 Container(
-                                  width: 56,
-                                  height: 56,
+                                  width: 64,
+                                  height: 64,
                                   decoration: BoxDecoration(
                                     color: p.primaryTint,
                                     borderRadius:
                                         BorderRadius.circular(AppRadii.lg),
                                     boxShadow: p.cardShadow,
                                   ),
-                                  child: Icon(
-                                    Icons.eco,
-                                    color: p.accentText,
-                                    size: 30,
+                                  child: ClipRRect(
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadii.lg),
+                                    child: Image.asset(
+                                      'assets/images/logo.jpg',
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Icon(
+                                        Icons.eco,
+                                        color: p.accentText,
+                                        size: 32,
+                                      ),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: AppSpacing.gutterSm),

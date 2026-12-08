@@ -179,16 +179,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 34,
+                          height: 34,
                           decoration: BoxDecoration(
                             color: p.primaryTint,
                             borderRadius: BorderRadius.circular(AppRadii.sm),
                           ),
-                          child: Icon(
-                            Icons.eco,
-                            color: p.accentText,
-                            size: 20,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                            child: Image.asset(
+                              'assets/images/logo.jpg',
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Icon(
+                                Icons.eco,
+                                color: p.accentText,
+                                size: 20,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.gutterSm),
