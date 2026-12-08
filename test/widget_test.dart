@@ -142,4 +142,66 @@ void main() {
     expect(secondRunState.hasCompletedSetup, isTrue);
     expect(secondRunState.apiKey, 'AIzaSySavedUserKey789');
   });
+
+  test(
+    'Conditions, saved guides, market list, and daily hydration persist and reset at midnight',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      var currentDay = DateTime(2026, 12, 8, 10, 0);
+
+      final firstRun = SafePlateState(clock: () => currentDay);
+      await firstRun.loadFromPreferences();
+
+      // Modify conditions (remove UTI, add custom Gout)
+      firstRun.removeCondition('UTI');
+      firstRun.addCustomCondition('Gout');
+
+      // Save a new food safety guide offline
+      final customGuide = firstRun.analyzeFood(
+        dishName: 'Steamed Tilapia',
+        sideDish: 'White Rice',
+      );
+      firstRun.saveGuideOffline(customGuide);
+
+      // Update market list
+      firstRun.addMarketItem('Fresh ginger', category: 'Pantry Staples');
+      firstRun.toggleMarketItem('m-2');
+
+      // Add hydration on Dec 8
+      firstRun.addHydration(2); // 5 -> 7
+      expect(firstRun.hydrationGlasses, 7);
+
+      await Future<void>.delayed(Duration.zero);
+
+      // Same day restart: everything should be restored including 7 glasses
+      final sameDayRestart = SafePlateState(clock: () => currentDay);
+      await sameDayRestart.loadFromPreferences();
+      expect(sameDayRestart.activeConditions, isNot(contains('UTI')));
+      expect(sameDayRestart.activeConditions, contains('Gout'));
+      expect(
+        sameDayRestart.savedGuides.any((g) => g.dishTitle.contains('Tilapia')),
+        isTrue,
+      );
+      expect(
+        sameDayRestart.marketItems.any((m) => m.name == 'Fresh ginger'),
+        isTrue,
+      );
+      expect(
+        sameDayRestart.marketItems.firstWhere((m) => m.id == 'm-2').checked,
+        isTrue,
+      );
+      expect(sameDayRestart.hydrationGlasses, 7);
+
+      // Next day after midnight: hydration resets to 0, other data stays
+      currentDay = DateTime(2026, 12, 9, 0, 5);
+      final nextDayRestart = SafePlateState(clock: () => currentDay);
+      await nextDayRestart.loadFromPreferences();
+      expect(nextDayRestart.hydrationGlasses, 0);
+      expect(nextDayRestart.activeConditions, contains('Gout'));
+      expect(
+        nextDayRestart.marketItems.any((m) => m.name == 'Fresh ginger'),
+        isTrue,
+      );
+    },
+  );
 }

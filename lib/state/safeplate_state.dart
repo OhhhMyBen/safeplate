@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/safeplate_models.dart';
@@ -10,10 +11,14 @@ class SafePlateState extends ChangeNotifier {
   SafePlateState({
     Future<bool> Function()? connectivityProbe,
     ConnectivityStatus initialConnectivity = ConnectivityStatus.checking,
-  })  : _connectivityProbe = connectivityProbe ?? (() => probeInternetConnection()),
-        _connectivityStatus = initialConnectivity;
+    DateTime Function()? clock,
+  })  : _connectivityProbe =
+            connectivityProbe ?? (() => probeInternetConnection()),
+        _connectivityStatus = initialConnectivity,
+        _clock = clock ?? DateTime.now;
 
   final Future<bool> Function() _connectivityProbe;
+  final DateTime Function() _clock;
   ConnectivityStatus _connectivityStatus;
   bool _isCheckingConnectivity = false;
 
@@ -30,6 +35,13 @@ class SafePlateState extends ChangeNotifier {
   static const String _keyVeggiePreference = 'safeplate_veggie_preference';
   static const String _keyThemeMode = 'safeplate_theme_mode';
   static const String _keyTextScale = 'safeplate_text_scale';
+  static const String _keyConditions = 'safeplate_conditions_json';
+  static const String _keySavedGuides = 'safeplate_saved_guides_json';
+  static const String _keyHydrationGlasses = 'safeplate_hydration_glasses';
+  static const String _keyHydrationDate = 'safeplate_hydration_date';
+  static const String _keyMarketItems = 'safeplate_market_items_json';
+  static const String _keyKitchenIngredients = 'safeplate_kitchen_ingredients';
+  static const String _keySelectedModel = 'safeplate_selected_model';
 
   // Profile & Preferences
   int _age = 23;
@@ -46,7 +58,16 @@ class SafePlateState extends ChangeNotifier {
 
   // Hydration
   int _hydrationGlasses = 5;
+  String _hydrationDate = '';
   final int _hydrationTarget = 8;
+
+  String _todayDateKey() {
+    final now = _clock();
+    final y = now.year.toString().padLeft(4, '0');
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
 
   // Home Food Check Inputs
   PortionSize _selectedPortion = PortionSize.regularMeal;
@@ -699,6 +720,83 @@ class SafePlateState extends ChangeNotifier {
       if (savedScale != null) {
         _textScale = savedScale.clamp(1.0, 1.5);
       }
+
+      final savedModel = prefs.getString(_keySelectedModel);
+      if (savedModel != null && savedModel.isNotEmpty) {
+        _selectedModel = savedModel;
+      }
+
+      // Restore active & custom conditions
+      final savedCondsJson = prefs.getString(_keyConditions);
+      if (savedCondsJson != null) {
+        final decoded = Map<String, dynamic>.from(
+          jsonDecode(savedCondsJson) as Map,
+        );
+        _conditions
+          ..clear()
+          ..addAll(decoded.map((k, v) => MapEntry(k, v == true)));
+        for (final key in _conditions.keys) {
+          _careGuides.putIfAbsent(key, () => _buildFallbackCareGuide(key));
+        }
+        _syncSelectedCareCondition();
+      }
+
+      // Restore saved guides
+      final savedGuidesJson = prefs.getString(_keySavedGuides);
+      if (savedGuidesJson != null) {
+        final list = jsonDecode(savedGuidesJson) as List;
+        _savedGuides
+          ..clear()
+          ..addAll(
+            list.map(
+              (e) => FoodSafetyGuide.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            ),
+          );
+      }
+
+      // Restore hydration with midnight date stamp check
+      final today = _todayDateKey();
+      final savedHydrationDate = prefs.getString(_keyHydrationDate);
+      if (savedHydrationDate == today) {
+        _hydrationGlasses =
+            (prefs.getInt(_keyHydrationGlasses) ?? _hydrationGlasses)
+                .clamp(0, _hydrationTarget);
+        _hydrationDate = today;
+      } else if (savedHydrationDate != null) {
+        // New day after midnight: reset hydration count to 0
+        _hydrationGlasses = 0;
+        _hydrationDate = today;
+        await prefs.setInt(_keyHydrationGlasses, 0);
+        await prefs.setString(_keyHydrationDate, today);
+      } else {
+        _hydrationDate = today;
+      }
+
+      // Restore market checklist items
+      final savedMarketJson = prefs.getString(_keyMarketItems);
+      if (savedMarketJson != null) {
+        final list = jsonDecode(savedMarketJson) as List;
+        _marketItems
+          ..clear()
+          ..addAll(
+            list.map(
+              (e) => MarketChecklistItem.fromJson(
+                Map<String, dynamic>.from(e as Map),
+              ),
+            ),
+          );
+      }
+
+      // Restore kitchen ingredients
+      final savedKitchen = prefs.getStringList(_keyKitchenIngredients);
+      if (savedKitchen != null) {
+        _kitchenIngredients
+          ..clear()
+          ..addAll(savedKitchen);
+      }
+
       notifyListeners();
     } catch (_) {
       // Ignore missing plugin / storage errors so app still boots cleanly.
@@ -820,11 +918,17 @@ class SafePlateState extends ChangeNotifier {
     );
   }
 
+  void _persistConditions() {
+    final encoded = jsonEncode(_conditions);
+    _persist((prefs) => prefs.setString(_keyConditions, encoded));
+  }
+
   void toggleCondition(String condition, [bool? value]) {
     final current = _conditions[condition] ?? false;
     _conditions[condition] = value ?? !current;
     _syncSelectedCareCondition();
     notifyListeners();
+    _persistConditions();
   }
 
   void removeCondition(String condition) {
@@ -832,6 +936,7 @@ class SafePlateState extends ChangeNotifier {
       _conditions[condition] = false;
       _syncSelectedCareCondition();
       notifyListeners();
+      _persistConditions();
     }
   }
 
@@ -845,6 +950,7 @@ class SafePlateState extends ChangeNotifier {
     );
     _syncSelectedCareCondition();
     notifyListeners();
+    _persistConditions();
   }
 
   void setVeggiePreference(VeggiePreference pref) {
@@ -870,11 +976,21 @@ class SafePlateState extends ChangeNotifier {
   void setSelectedModel(String model) {
     _selectedModel = model;
     notifyListeners();
+    _persist((prefs) => prefs.setString(_keySelectedModel, model));
   }
 
   void addHydration(int glasses) {
+    final today = _todayDateKey();
+    if (_hydrationDate.isNotEmpty && _hydrationDate != today) {
+      _hydrationGlasses = 0;
+    }
+    _hydrationDate = today;
     _hydrationGlasses = (_hydrationGlasses + glasses).clamp(0, _hydrationTarget);
     notifyListeners();
+    _persist((prefs) async {
+      await prefs.setInt(_keyHydrationGlasses, _hydrationGlasses);
+      await prefs.setString(_keyHydrationDate, today);
+    });
   }
 
   void setPortion(PortionSize portion) {
@@ -1033,6 +1149,11 @@ class SafePlateState extends ChangeNotifier {
     return newGuide;
   }
 
+  void _persistSavedGuides() {
+    final encoded = jsonEncode(_savedGuides.map((g) => g.toJson()).toList());
+    _persist((prefs) => prefs.setString(_keySavedGuides, encoded));
+  }
+
   void saveGuideOffline(FoodSafetyGuide guide) {
     final existingIdx = _savedGuides.indexWhere((g) => g.id == guide.id);
     final bookmarked = guide.copyWith(isBookmarked: true);
@@ -1042,6 +1163,7 @@ class SafePlateState extends ChangeNotifier {
       _savedGuides.insert(0, bookmarked);
     }
     notifyListeners();
+    _persistSavedGuides();
   }
 
   void toggleBookmarkGuide(FoodSafetyGuide guide) {
@@ -1053,11 +1175,13 @@ class SafePlateState extends ChangeNotifier {
       _savedGuides.insert(0, guide.copyWith(isBookmarked: true));
     }
     notifyListeners();
+    _persistSavedGuides();
   }
 
   void clearSavedHistory() {
     _savedGuides.clear();
     notifyListeners();
+    _persistSavedGuides();
   }
 
   // Kitchen actions
@@ -1068,12 +1192,20 @@ class SafePlateState extends ChangeNotifier {
         .any((e) => e.toLowerCase() == trimmed.toLowerCase())) {
       _kitchenIngredients.add(trimmed);
       notifyListeners();
+      _persist(
+        (prefs) =>
+            prefs.setStringList(_keyKitchenIngredients, _kitchenIngredients),
+      );
     }
   }
 
   void removeKitchenIngredient(String ingredient) {
     _kitchenIngredients.remove(ingredient);
     notifyListeners();
+    _persist(
+      (prefs) =>
+          prefs.setStringList(_keyKitchenIngredients, _kitchenIngredients),
+    );
   }
 
   void generateKitchenRecipe() {
@@ -1152,6 +1284,11 @@ class SafePlateState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _persistMarketItems() {
+    final encoded = jsonEncode(_marketItems.map((i) => i.toJson()).toList());
+    _persist((prefs) => prefs.setString(_keyMarketItems, encoded));
+  }
+
   // Market list actions
   void toggleMarketItem(String id) {
     final idx = _marketItems.indexWhere((item) => item.id == id);
@@ -1159,6 +1296,7 @@ class SafePlateState extends ChangeNotifier {
       _marketItems[idx] =
           _marketItems[idx].copyWith(checked: !_marketItems[idx].checked);
       notifyListeners();
+      _persistMarketItems();
     }
   }
 
@@ -1177,5 +1315,6 @@ class SafePlateState extends ChangeNotifier {
       ),
     );
     notifyListeners();
+    _persistMarketItems();
   }
 }

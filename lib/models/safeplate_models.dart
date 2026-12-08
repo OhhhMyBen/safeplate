@@ -58,6 +58,16 @@ class FoodTipItem {
   const FoodTipItem({required this.boldLead, required this.detail});
   final String boldLead;
   final String detail;
+
+  Map<String, dynamic> toJson() => {
+        'boldLead': boldLead,
+        'detail': detail,
+      };
+
+  factory FoodTipItem.fromJson(Map<String, dynamic> json) => FoodTipItem(
+        boldLead: (json['boldLead'] as String?) ?? '',
+        detail: (json['detail'] as String?) ?? '',
+      );
 }
 
 class LocalSmartSwap {
@@ -72,6 +82,20 @@ class LocalSmartSwap {
   final String title;
   final String description;
   final List<String> ingredients;
+
+  Map<String, dynamic> toJson() => {
+        'savingsLabel': savingsLabel,
+        'title': title,
+        'description': description,
+        'ingredients': ingredients,
+      };
+
+  factory LocalSmartSwap.fromJson(Map<String, dynamic> json) => LocalSmartSwap(
+        savingsLabel: (json['savingsLabel'] as String?) ?? '',
+        title: (json['title'] as String?) ?? '',
+        description: (json['description'] as String?) ?? '',
+        ingredients: List<String>.from(json['ingredients'] as List? ?? const []),
+      );
 }
 
 class FoodSafetyGuide {
@@ -122,6 +146,52 @@ class FoodSafetyGuide {
       isBookmarked: isBookmarked ?? this.isBookmarked,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'dishTitle': dishTitle,
+        'verdict': verdict.name,
+        'caloriesKcal': caloriesKcal,
+        'portionLabel': portionLabel,
+        'conditions': conditions,
+        'dateLabel': dateLabel,
+        'dos': dos.map((e) => e.toJson()).toList(),
+        'donts': donts.map((e) => e.toJson()).toList(),
+        'smartSwap': smartSwap.toJson(),
+        'ingredients': ingredients,
+        'cookingSteps': cookingSteps,
+        'isBookmarked': isBookmarked,
+      };
+
+  factory FoodSafetyGuide.fromJson(Map<String, dynamic> json) {
+    final verdictName = json['verdict'] as String?;
+    final verdict = SafetyVerdict.values.firstWhere(
+      (v) => v.name == verdictName,
+      orElse: () => SafetyVerdict.moderation,
+    );
+    return FoodSafetyGuide(
+      id: (json['id'] as String?) ?? '',
+      dishTitle: (json['dishTitle'] as String?) ?? '',
+      verdict: verdict,
+      caloriesKcal: (json['caloriesKcal'] as int?) ?? 0,
+      portionLabel: (json['portionLabel'] as String?) ?? '',
+      conditions: List<String>.from(json['conditions'] as List? ?? const []),
+      dateLabel: (json['dateLabel'] as String?) ?? '',
+      dos: (json['dos'] as List? ?? const [])
+          .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      donts: (json['donts'] as List? ?? const [])
+          .map((e) => FoodTipItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      smartSwap: LocalSmartSwap.fromJson(
+        Map<String, dynamic>.from(json['smartSwap'] as Map? ?? const {}),
+      ),
+      ingredients: List<String>.from(json['ingredients'] as List? ?? const []),
+      cookingSteps:
+          List<String>.from(json['cookingSteps'] as List? ?? const []),
+      isBookmarked: (json['isBookmarked'] as bool?) ?? false,
+    );
+  }
 }
 
 class GuideLineItem {
@@ -169,6 +239,21 @@ class MarketChecklistItem {
       checked: checked ?? this.checked,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'category': category,
+        'name': name,
+        'checked': checked,
+      };
+
+  factory MarketChecklistItem.fromJson(Map<String, dynamic> json) =>
+      MarketChecklistItem(
+        id: (json['id'] as String?) ?? '',
+        category: (json['category'] as String?) ?? 'Pantry Staples',
+        name: (json['name'] as String?) ?? '',
+        checked: (json['checked'] as bool?) ?? false,
+      );
 }
 
 class KitchenRecipeResult {
