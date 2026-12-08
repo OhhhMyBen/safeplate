@@ -92,7 +92,9 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                           const SizedBox(width: AppSpacing.gutterSm),
                           Expanded(
                             child: Text(
-                              'Food Safety Result',
+                              _guide.isQuickItem
+                                  ? 'Quick Fruit / Snack Check'
+                                  : 'Food Safety Result',
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -219,6 +221,56 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
 
+                            if (_guide.isQuickItem &&
+                                _guide.safePortionTip.isNotEmpty) ...[
+                              SafePlateCard(
+                                borderColor: p.primary,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: BoxDecoration(
+                                        color: p.primaryTint,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadii.md,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.tips_and_updates_outlined,
+                                        size: 20,
+                                        color: p.onPrimaryTint,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.gutterMd),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'SAFE PORTION TIP',
+                                            style: AppTypography.labelSm(
+                                              color: p.accentText,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _guide.safePortionTip,
+                                            style: AppTypography.titleMd(
+                                              color: p.onSurface,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.gutterLg),
+                            ],
+
                             // Card 1: The Dos
                             SemanticAccentCard(
                               backgroundColor: p.primaryTint,
@@ -321,8 +373,12 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                     ],
                                   ),
                                   const SizedBox(height: AppSpacing.gutterMd),
-                                  ..._guide.donts.map(
-                                    (tip) => Padding(
+                                  ..._guide.donts.map((tip) {
+                                    final tagStyle = _dontTagStyle(
+                                      p,
+                                      tip.conditionTag,
+                                    );
+                                    return Padding(
                                       padding: const EdgeInsets.only(
                                         bottom: AppSpacing.gutterMd,
                                       ),
@@ -335,20 +391,22 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                 horizontal: AppSpacing.gutterSm,
-                                                vertical: 2,
+                                                vertical: 3,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: p.danger
-                                                    .withValues(alpha: 0.16),
+                                                color: tagStyle.bg,
                                                 borderRadius:
                                                     BorderRadius.circular(
                                                   AppRadii.full,
+                                                ),
+                                                border: Border.all(
+                                                  color: tagStyle.border,
                                                 ),
                                               ),
                                               child: Text(
                                                 tip.conditionTag,
                                                 style: AppTypography.labelSm(
-                                                  color: p.onDangerTint,
+                                                  color: tagStyle.fg,
                                                 ),
                                               ),
                                             ),
@@ -380,8 +438,8 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  }),
                                 ],
                               ),
                             ),
@@ -446,139 +504,143 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
                             ),
                             const SizedBox(height: AppSpacing.gutterLg),
 
-                            // Card 3.5: Ingredients (Separate Card)
-                            SafePlateCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.shopping_basket_outlined,
-                                        size: 20,
-                                        color: p.accentText,
-                                      ),
-                                      const SizedBox(
-                                        width: AppSpacing.gutterSm,
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          'Ingredients',
-                                          style: AppTypography.titleMd(
-                                            color: p.onSurface,
+                            if (!_guide.isQuickItem) ...[
+                              // Card 3.5: Ingredients (Separate Card)
+                              SafePlateCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.shopping_basket_outlined,
+                                          size: 20,
+                                          color: p.accentText,
+                                        ),
+                                        const SizedBox(
+                                          width: AppSpacing.gutterSm,
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            'Ingredients',
+                                            style: AppTypography.titleMd(
+                                              color: p.onSurface,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: AppSpacing.gutterMd),
-                                  Wrap(
-                                    spacing: AppSpacing.gutterXs,
-                                    runSpacing: AppSpacing.gutterXs,
-                                    children: _guide.ingredients
-                                        .map(
-                                          (ing) => Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: AppSpacing.gutterSm,
-                                              vertical: AppSpacing.gutterXs,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: p.primaryTint,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                AppRadii.full,
+                                      ],
+                                    ),
+                                    const SizedBox(height: AppSpacing.gutterMd),
+                                    Wrap(
+                                      spacing: AppSpacing.gutterXs,
+                                      runSpacing: AppSpacing.gutterXs,
+                                      children: _guide.ingredients
+                                          .map(
+                                            (ing) => Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: AppSpacing.gutterSm,
+                                                vertical: AppSpacing.gutterXs,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: p.primaryTint,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  AppRadii.full,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                ing,
+                                                style: AppTypography.labelSm(
+                                                  color: p.onPrimaryTint,
+                                                ),
                                               ),
                                             ),
-                                            child: Text(
-                                              ing,
-                                              style: AppTypography.labelSm(
-                                                color: p.onPrimaryTint,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                        .toList(),
-                                  ),
-                                ],
+                                          )
+                                          .toList(),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.gutterLg),
+                              const SizedBox(height: AppSpacing.gutterLg),
 
-                            // Card 3.6: How to Cook It (Separate Card, Step-by-Step)
-                            SafePlateCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.soup_kitchen_outlined,
-                                        size: 20,
-                                        color: p.accentText,
-                                      ),
-                                      const SizedBox(
-                                        width: AppSpacing.gutterSm,
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          'How to Cook It',
-                                          style: AppTypography.titleMd(
-                                            color: p.onSurface,
+                              // Card 3.6: How to Cook It (Separate Card, Step-by-Step)
+                              SafePlateCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.soup_kitchen_outlined,
+                                          size: 20,
+                                          color: p.accentText,
+                                        ),
+                                        const SizedBox(
+                                          width: AppSpacing.gutterSm,
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            'How to Cook It',
+                                            style: AppTypography.titleMd(
+                                              color: p.onSurface,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: AppSpacing.gutterMd),
-                                  ..._guide.cookingSteps.asMap().entries.map(
-                                        (entry) => Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: AppSpacing.gutterSm,
-                                          ),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Container(
-                                                width: 22,
-                                                height: 22,
-                                                margin: const EdgeInsets.only(
-                                                  top: 1,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: p.primaryTint,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                alignment: Alignment.center,
-                                                child: Text(
-                                                  '${entry.key + 1}',
-                                                  style: AppTypography.labelSm(
-                                                    color: p.onPrimaryTint,
+                                      ],
+                                    ),
+                                    const SizedBox(height: AppSpacing.gutterMd),
+                                    ..._guide.cookingSteps.asMap().entries.map(
+                                          (entry) => Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: AppSpacing.gutterSm,
+                                            ),
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Container(
+                                                  width: 22,
+                                                  height: 22,
+                                                  margin: const EdgeInsets.only(
+                                                    top: 1,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: p.primaryTint,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  alignment: Alignment.center,
+                                                  child: Text(
+                                                    '${entry.key + 1}',
+                                                    style:
+                                                        AppTypography.labelSm(
+                                                      color: p.onPrimaryTint,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                              const SizedBox(
-                                                width: AppSpacing.gutterSm,
-                                              ),
-                                              Expanded(
-                                                child: Text(
-                                                  entry.value.replaceFirst(
-                                                    RegExp(r'^\d+\.\s*'),
-                                                    '',
-                                                  ),
-                                                  style: AppTypography.bodyMd(
-                                                    color: p.onSurface,
+                                                const SizedBox(
+                                                  width: AppSpacing.gutterSm,
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    entry.value.replaceFirst(
+                                                      RegExp(r'^\d+\.\s*'),
+                                                      '',
+                                                    ),
+                                                    style: AppTypography.bodyMd(
+                                                      color: p.onSurface,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.gutterLg),
+                              const SizedBox(height: AppSpacing.gutterLg),
+                            ],
 
                             // Card 4: Check a Side Dish
                             SafePlateCard(
@@ -757,6 +819,41 @@ class _FoodSafetyResultScreenState extends State<FoodSafetyResultScreen> {
           ),
         );
       },
+    );
+  }
+
+  ({Color bg, Color fg, Color border}) _dontTagStyle(
+    SafePlatePalette p,
+    String tag,
+  ) {
+    final lower = tag.toLowerCase();
+    if (lower.contains('high blood pressure') || lower.contains('sodium')) {
+      return (
+        bg: p.danger.withValues(alpha: 0.20),
+        fg: p.onDangerTint,
+        border: p.danger.withValues(alpha: 0.45),
+      );
+    }
+    if (lower.contains('gerd') ||
+        lower.contains('acid') ||
+        lower.contains('fat')) {
+      return (
+        bg: p.warningTint,
+        fg: p.onWarningTint,
+        border: p.warning.withValues(alpha: 0.5),
+      );
+    }
+    if (lower.contains('kidney') || lower.contains('oxalate')) {
+      return (
+        bg: p.surface,
+        fg: p.onSurface,
+        border: p.outline,
+      );
+    }
+    return (
+      bg: p.danger.withValues(alpha: 0.14),
+      fg: p.onDangerTint,
+      border: p.danger.withValues(alpha: 0.35),
     );
   }
 }

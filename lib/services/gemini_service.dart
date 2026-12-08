@@ -80,8 +80,9 @@ Instructions:
 1. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate the meal against EACH active condition separately (${condList.join(', ')}). If a dish is safe for one condition (e.g., Acidic / GERD) but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict among all active conditions (avoid > moderation > safe). Never average conflicting conditions to "safe".
 2. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, set "conditionTag" to a concise tag naming the trigger and condition (e.g., "High Acid • GERD", "High Sodium • High Blood Pressure", "High Oxalate • Kidney Stones", "Bladder Irritant • UTI") and "text" to the clear actionable warning.
 3. Catch HIDDEN triggers across ALL active conditions simultaneously (e.g., soy sauce, patis, bagoong, canned meats, instant noodles for High Blood Pressure/Kidney Stones; oxalates/purines for Kidney Stones; caffeine/citrus/carbonation for UTI; acidity/grease/spice/coffee for Acidic / GERD).
-4. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
-5. Provide 2-3 practical "dos", 2-3 specific "donts", a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...").
+4. QUICK ITEM DETECTION: Set "isQuickItem" to true and provide a concise "safePortionTip" (e.g., "1–2 small ripe slices after a meal" or "1 chilled glass without added sugar") whenever the user enters a standalone fruit, drink, or ready-to-eat snack (e.g., mangga, saging, pinya, pakwan, papaya, buko, dalandan, pandesal, biscuits, kakanin, chicharon, kape) rather than a cooked dish. For cooked dishes, set "isQuickItem" to false and "safePortionTip" to "" (or a brief serving note).
+5. Respect the user's vegetable preference (${veggiePreference.dropdownLabel}) and local availability in $location when suggesting the Local Smart Swap, ingredients, and cooking steps.
+6. Provide 2-3 practical "dos", 2-3 specific "donts", a "smartSwap" locally available in $location, 4-6 "ingredients" with measurements, and 6 complete step-by-step "cookingSteps" (numbered "1. ...")—for quick items, keep ingredients/cookingSteps brief (e.g., washing, slicing, or safe pairing steps).
 ''';
 
     final body = {
@@ -143,6 +144,8 @@ Instructions:
     final cookingSteps =
         List<String>.from(jsonMap['cookingSteps'] as List? ?? const []);
     final calories = (jsonMap['caloriesKcal'] as num?)?.round() ?? 400;
+    final isQuickItem = (jsonMap['isQuickItem'] as bool?) ?? false;
+    final safePortionTip = (jsonMap['safePortionTip'] as String?)?.trim() ?? '';
 
     return FoodSafetyGuide(
       id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
@@ -161,6 +164,8 @@ Instructions:
       smartSwap: smartSwap,
       ingredients: ingredients,
       cookingSteps: cookingSteps,
+      isQuickItem: isQuickItem,
+      safePortionTip: safePortionTip,
     );
   }
 
@@ -200,7 +205,8 @@ Instructions:
 1. Identify the food product, dish, or menu item in "detectedDishTitle" and read any visible ingredients, sodium, sugar, caffeine, or nutrition facts.
 2. STRICT-CONSTRAINT MULTI-CONDITION RULE: Evaluate against EACH active condition separately (${condList.join(', ')}). If safe for one condition but triggers another (e.g., high sodium for High Blood Pressure or Kidney Stones), the overall "verdict" MUST be the strictest verdict (avoid > moderation > safe).
 3. EXPLICIT CONDITION ATTRIBUTION: In every "donts" item, set "conditionTag" to a concise tag naming the trigger and condition (e.g., "High Acid • GERD", "High Sodium • High Blood Pressure", "High Oxalate • Kidney Stones", "Bladder Irritant • UTI") and "text" to the clear actionable warning.
-4. Suggest a "smartSwap" locally available in $location respecting ${veggiePreference.dropdownLabel}, list key "ingredients", and provide 6 clear step-by-step "cookingSteps" (or safe preparation steps if it is a packaged/ready-to-eat item).
+4. If the photographed item is a standalone fruit, drink, or ready-to-eat snack, set "isQuickItem" to true and fill "safePortionTip"; otherwise set "isQuickItem" to false.
+5. Suggest a "smartSwap" locally available in $location respecting ${veggiePreference.dropdownLabel}, list key "ingredients", and provide 6 clear step-by-step "cookingSteps" (or safe preparation steps if it is a packaged/ready-to-eat item).
 ''';
 
     final body = {
@@ -270,6 +276,8 @@ Instructions:
         List<String>.from(jsonMap['cookingSteps'] as List? ?? const []);
     final calories = (jsonMap['caloriesKcal'] as num?)?.round() ?? 350;
     final detectedTitle = (jsonMap['detectedDishTitle'] as String?)?.trim();
+    final isQuickItem = (jsonMap['isQuickItem'] as bool?) ?? false;
+    final safePortionTip = (jsonMap['safePortionTip'] as String?)?.trim() ?? '';
 
     return FoodSafetyGuide(
       id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
@@ -288,6 +296,8 @@ Instructions:
       smartSwap: smartSwap,
       ingredients: ingredients,
       cookingSteps: cookingSteps,
+      isQuickItem: isQuickItem,
+      safePortionTip: safePortionTip,
     );
   }
 
@@ -381,6 +391,8 @@ Return structured JSON with:
     'required': [
       'verdict',
       'caloriesKcal',
+      'isQuickItem',
+      'safePortionTip',
       'dos',
       'donts',
       'smartSwap',
@@ -394,6 +406,8 @@ Return structured JSON with:
         'enum': ['safe', 'moderation', 'avoid'],
       },
       'caloriesKcal': {'type': 'INTEGER'},
+      'isQuickItem': {'type': 'BOOLEAN'},
+      'safePortionTip': {'type': 'STRING'},
       'dos': {
         'type': 'ARRAY',
         'items': {

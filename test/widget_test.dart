@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:safeplate/main.dart';
 import 'package:safeplate/models/safeplate_models.dart';
+import 'package:safeplate/screens/food_safety_result_screen.dart';
 import 'package:safeplate/services/gemini_service.dart';
 import 'package:safeplate/state/safeplate_state.dart';
 import 'package:safeplate/theme/safeplate_theme.dart';
@@ -246,6 +247,8 @@ void main() {
                   'text': jsonEncode({
                     'verdict': 'avoid',
                     'caloriesKcal': 510,
+                    'isQuickItem': false,
+                    'safePortionTip': '',
                     'dos': [
                       {
                         'boldLead': 'Request no patis or soy sauce',
@@ -361,6 +364,8 @@ void main() {
                     'detectedDishTitle': 'Instant Beef Noodles (Seasoning Pack)',
                     'verdict': 'avoid',
                     'caloriesKcal': 390,
+                    'isQuickItem': true,
+                    'safePortionTip': 'Avoid seasoning pack; boil plain noodles',
                     'dos': [
                       {
                         'boldLead': 'Discard the seasoning packet',
@@ -459,6 +464,76 @@ void main() {
         legacyGuide.donts.first.text,
         '[Acidic / GERD] Skip iced coffee — triggers reflux.',
       );
+    },
+  );
+
+  test(
+    'Offline Filipino fruits, snacks, and dishes detect isQuickItem and safePortionTip',
+    () {
+      final state = SafePlateState(
+        connectivityProbe: () async => false,
+        initialConnectivity: ConnectivityStatus.offline,
+      );
+      state.toggleCondition('High Blood Pressure', true);
+
+      // Quick item: Hilaw na Mangga with Bagoong -> AVOID + isQuickItem
+      final greenMango = state.analyzeFood(
+        dishName: 'Hilaw na Mangga',
+        sideDish: 'Bagoong',
+      );
+      expect(greenMango.isQuickItem, isTrue);
+      expect(greenMango.safePortionTip, isNotEmpty);
+      expect(greenMango.verdict, SafetyVerdict.avoid);
+
+      // Quick item: Saging na Saba -> SAFE + isQuickItem
+      final saba = state.analyzeFood(dishName: 'Saging na Saba');
+      expect(saba.isQuickItem, isTrue);
+      expect(saba.verdict, SafetyVerdict.safe);
+      expect(saba.safePortionTip, contains('saba'));
+
+      // Quick item: Chicharon -> AVOID + isQuickItem
+      final chicharon = state.analyzeFood(dishName: 'Chicharon');
+      expect(chicharon.isQuickItem, isTrue);
+      expect(chicharon.verdict, SafetyVerdict.avoid);
+
+      // Cooked Filipino dish: Chicken Adobo -> isQuickItem == false
+      final adobo = state.analyzeFood(dishName: 'Chicken Adobo');
+      expect(adobo.isQuickItem, isFalse);
+      expect(adobo.verdict, SafetyVerdict.moderation);
+      expect(
+        adobo.donts.any(
+          (d) => d.conditionTag == 'High Sodium • High Blood Pressure',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'Quick Fruit / Snack Check hides Ingredients and How to Cook It and shows SAFE PORTION TIP',
+    (WidgetTester tester) async {
+      final state = SafePlateState(
+        connectivityProbe: () async => false,
+        initialConnectivity: ConnectivityStatus.offline,
+      );
+      final quickGuide = state.analyzeFood(dishName: 'Saging na Saba');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SafePlateTheme.fromMode(SafePlateThemeMode.emeraldLight),
+          home: FoodSafetyResultScreen(
+            state: state,
+            initialGuide: quickGuide,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quick Fruit / Snack Check'), findsOneWidget);
+      expect(find.text('SAFE PORTION TIP'), findsOneWidget);
+      expect(find.text('1 medium ripe Lakatan or 1 boiled saba'), findsOneWidget);
+      expect(find.text('Ingredients'), findsNothing);
+      expect(find.text('How to Cook It'), findsNothing);
     },
   );
 }

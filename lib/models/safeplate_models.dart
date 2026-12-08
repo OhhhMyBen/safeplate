@@ -164,6 +164,8 @@ class FoodSafetyGuide {
     required this.ingredients,
     required this.cookingSteps,
     this.isBookmarked = false,
+    this.isQuickItem = false,
+    this.safePortionTip = '',
   });
 
   final String id;
@@ -179,8 +181,14 @@ class FoodSafetyGuide {
   final List<String> ingredients;
   final List<String> cookingSteps;
   final bool isBookmarked;
+  final bool isQuickItem;
+  final String safePortionTip;
 
-  FoodSafetyGuide copyWith({bool? isBookmarked}) {
+  FoodSafetyGuide copyWith({
+    bool? isBookmarked,
+    bool? isQuickItem,
+    String? safePortionTip,
+  }) {
     return FoodSafetyGuide(
       id: id,
       dishTitle: dishTitle,
@@ -195,6 +203,8 @@ class FoodSafetyGuide {
       ingredients: ingredients,
       cookingSteps: cookingSteps,
       isBookmarked: isBookmarked ?? this.isBookmarked,
+      isQuickItem: isQuickItem ?? this.isQuickItem,
+      safePortionTip: safePortionTip ?? this.safePortionTip,
     );
   }
 
@@ -212,6 +222,8 @@ class FoodSafetyGuide {
         'ingredients': ingredients,
         'cookingSteps': cookingSteps,
         'isBookmarked': isBookmarked,
+        'isQuickItem': isQuickItem,
+        'safePortionTip': safePortionTip,
       };
 
   factory FoodSafetyGuide.fromJson(Map<String, dynamic> json) {
@@ -241,6 +253,8 @@ class FoodSafetyGuide {
       cookingSteps:
           List<String>.from(json['cookingSteps'] as List? ?? const []),
       isBookmarked: (json['isBookmarked'] as bool?) ?? false,
+      isQuickItem: (json['isQuickItem'] as bool?) ?? false,
+      safePortionTip: (json['safePortionTip'] as String?) ?? '',
     );
   }
 }

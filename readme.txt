@@ -47,7 +47,8 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
   lib/
     main.dart                         App entry; loads saved settings, then
                                       shows Setup or the main app
-    models/safeplate_models.dart      Data classes (guides, verdicts, recipes,
+    models/safeplate_models.dart      Data classes (guides with isQuickItem &
+                                      safePortionTip, verdicts, recipes,
                                       market items, meal ideas, etc.)
     state/safeplate_state.dart        All app state, food analysis rules,
                                       sample data, and saving to
@@ -106,11 +107,14 @@ Google Stitch (colors, typography, spacing, card styles, and screen layouts).
 
 4.5 Food Safety Result  (food_safety_result_screen.dart)
     - Dish title, verdict badge, and calorie/portion pill.
+    - For standalone fruits, drinks, and snacks (isQuickItem == true), shows
+      a streamlined "Quick Fruit / Snack Check" layout with a SAFE PORTION TIP
+      highlight card, The Dos & Don'ts, and Local Smart Swap (hiding Ingredients
+      and How to Cook It).
     - The Dos card and The Don'ts card (each Don't shows a conditionTag pill
       such as "High Sodium • High Blood Pressure" or "High Acid • GERD").
     - Local Smart Swap card.
-    - Ingredients card.
-    - How to Cook It card (numbered, step-by-step instructions).
+    - Ingredients card and How to Cook It card (for cooked meals).
     - Check a Side Dish or Drink: quick safe / moderation check.
     - Bookmark button, Regenerate, and Save Guide Offline.
 
@@ -189,9 +193,13 @@ NOT saved (reset every time the app restarts):
   1. OFFLINE FALLBACK USES KEYWORD RULES. When online with a valid Gemini API
      key, SafePlate calls Gemini (gemini-2.5-flash / gemini-2.5-pro) using
      JSON Schema Structured Outputs to catch hidden triggers (like sodium in
-     patis/soy sauce for High Blood Pressure). When offline or without a key,
-     it automatically falls back to local keyword rules and sample data in
-     safeplate_state.dart.
+     patis/soy sauce for High Blood Pressure) and detect standalone fruits,
+     drinks, or snacks (isQuickItem + safePortionTip). When offline or without
+     a key, it automatically falls back to local rules in safeplate_state.dart
+     covering common Filipino fruits/snacks (mangga, saging/saba, pinya,
+     pakwan, papaya, buko, dalandan, pandesal, kakanin, chicharon, kape) and
+     Filipino dishes (adobo, sinigang, sisig, tinola, nilaga, lugaw, pancit,
+     daing/tuyo).
 
   2. "Test Key" checks both internet connectivity and sends a lightweight GET
      request to the Gemini models endpoint to verify the key with Google.

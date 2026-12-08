@@ -1093,19 +1093,45 @@ class SafePlateState extends ChangeNotifier {
         : '$cleanDish & ${sideDish.trim()}';
     final lower = '$combined $details'.toLowerCase();
 
+    final quickMatch = _tryAnalyzeQuickItem(
+      combinedTitle: combined,
+      lower: lower,
+    );
+    if (quickMatch != null) {
+      return quickMatch;
+    }
+
     final active = activeConditions;
     final hasGerd = active.any((c) => c.startsWith('Acidic'));
     final hasUti = active.contains('UTI');
     final hasHbp = active.contains('High Blood Pressure');
     final hasKidney = active.contains('Kidney Stones');
 
+    final isFilipinoAdobo = lower.contains('adobo');
+    final isFilipinoSinigang = lower.contains('sinigang');
+    final isFilipinoFriedFatty = lower.contains('sisig') ||
+        lower.contains('lechon kawali') ||
+        lower.contains('crispy pata');
+    final isFilipinoGentleSoup = lower.contains('tinola') ||
+        lower.contains('nilaga') ||
+        lower.contains('lugaw') ||
+        lower.contains('arroz caldo');
+    final isFilipinoPancit = lower.contains('pancit');
+    final isFilipinoCured = lower.contains('daing') ||
+        lower.contains('tuyo') ||
+        lower.contains('longganisa') ||
+        lower.contains('tocino');
+
     final hasAcidSpice = lower.contains('spicy') ||
         lower.contains('chili') ||
         lower.contains('vinegar') ||
         lower.contains('sour') ||
-        lower.contains('sinigang') ||
+        isFilipinoSinigang ||
+        isFilipinoAdobo ||
+        isFilipinoFriedFatty ||
         lower.contains('calamansi');
     final hasCaffeineSoda = lower.contains('coffee') ||
+        lower.contains('kape') ||
         lower.contains('caffeine') ||
         lower.contains('soda') ||
         lower.contains('cola') ||
@@ -1113,11 +1139,12 @@ class SafePlateState extends ChangeNotifier {
     final hasGrease = lower.contains('fried') ||
         lower.contains('crispy skin') ||
         lower.contains('chicharon') ||
+        isFilipinoFriedFatty ||
         lower.contains('greasy');
     final hasSevereSodium = lower.contains('bagoong') ||
-        lower.contains('daing') ||
-        lower.contains('tuyo') ||
+        isFilipinoCured ||
         lower.contains('instant noodles') ||
+        lower.contains('pancit canton') ||
         lower.contains('canned') ||
         lower.contains('chicharon') ||
         (lower.contains('patis') && lower.contains('soy sauce'));
@@ -1127,7 +1154,9 @@ class SafePlateState extends ChangeNotifier {
         lower.contains('salty') ||
         lower.contains('noodles') ||
         lower.contains('gravy') ||
-        lower.contains('adobo');
+        isFilipinoAdobo ||
+        isFilipinoSinigang ||
+        isFilipinoPancit;
     final hasOxalate = lower.contains('cola') ||
         lower.contains('spinach') ||
         lower.contains('chocolate') ||
@@ -1304,6 +1333,79 @@ class SafePlateState extends ChangeNotifier {
       return c;
     }).toList();
 
+    final dishIngredients = isFilipinoAdobo
+        ? const [
+            '180g skinless chicken breast',
+            '2 cloves crushed garlic',
+            '1 tsp low-sodium soy sauce (no vinegar)',
+            '1/2 cup water',
+            '1 cup steamed white rice',
+          ]
+        : isFilipinoSinigang
+            ? const [
+                '150g lean pork or bangus fillet',
+                '2 slices fresh ginger (instead of tamarind)',
+                '2 cups water',
+                '1 cup steamed white rice',
+              ]
+            : isFilipinoGentleSoup
+                ? const [
+                    '180g lean chicken or bangus fillet',
+                    '2 slices fresh ginger & 2 cloves garlic',
+                    '2 cups water',
+                    '1 cup steamed white rice',
+                  ]
+                : (hasTrigger
+                    ? const [
+                        '180g skinless chicken breast',
+                        '2 cloves crushed garlic',
+                        '1 cup steamed white rice',
+                        '1 tbsp water for pan-steaming',
+                        'Pinch of sea salt (no chili/citrus)',
+                      ]
+                    : [
+                        '180g $cleanDish (lean cut)',
+                        '2 cloves garlic',
+                        '1 cup steamed white rice',
+                        '1 glass plain drinking water',
+                      ]);
+
+    final dishSteps = isFilipinoAdobo
+        ? const [
+            '1. Prep & Trim: Remove skin and excess fat from 180g chicken breast and cut into bite-sized pieces.',
+            '2. Mild Marinade: Toss lightly with 2 cloves crushed garlic and 1 tsp low-sodium soy sauce—skip vinegar and chili.',
+            '3. Start Braise: Place in a pan with 1/2 cup water over medium-low heat (no frying oil needed).',
+            '4. Simmer Gently: Cover and simmer for 12–15 minutes until chicken is tender and glaze thickens slightly.',
+            '5. Plate Rice: Scoop 1 cup warm steamed white rice into a bowl to balance flavor.',
+            '6. Serve & Hydrate: Serve chicken over rice and pair with 1 glass of plain drinking water.',
+          ]
+        : isFilipinoGentleSoup
+            ? const [
+                '1. Prep Protein: Rinse 180g lean chicken or fish fillet and slice 2 coins of fresh ginger.',
+                '2. Boil Broth: Bring 2 cups water with ginger and crushed garlic to a gentle simmer.',
+                '3. Cook Gently: Add protein and simmer covered for 10–12 minutes until tender and cooked through.',
+                '4. Season Mildly: Use only a tiny pinch of sea salt—skip patis, bouillon cubes, and chili.',
+                '5. Skim Broth: Spoon off any surface oil so the soup stays light on GERD.',
+                '6. Serve Warm: Ladle into a bowl with 1 cup steamed white rice and sip plain water.',
+              ]
+            : (hasTrigger
+                ? const [
+                    '1. Prep & Trim: Remove any crispy skin, heavy breading, and visible fat from 180g chicken breast.',
+                    '2. Mild Seasoning: Rub with 2 cloves crushed garlic and a pinch of sea salt—skip chili, vinegar, and calamansi.',
+                    '3. Heat & Add Water: Warm a covered skillet over medium-low heat with 1 tbsp water instead of frying oil.',
+                    '4. Steam-Cook: Cook for 4 minutes per side (8 minutes total) until the center is fully cooked and tender.',
+                    '5. Rest & Slice: Let rest 2 minutes on a clean plate, then slice into strips.',
+                    '6. Plate & Hydrate: Serve over 1 cup warm steamed white rice with a glass of plain drinking water.',
+                  ]
+                : [
+                    '1. Prep Ingredients: Trim any excess fat from 180g $cleanDish and crush 2 cloves of garlic.',
+                    '2. Season Gently: Season lightly with garlic and a pinch of sea salt without acidic dips or spice.',
+                    '3. Gentle Heat: Warm a steamer or non-stick pan over medium-low heat with a splash of water.',
+                    '4. Cook Through: Steam, boil, or lightly grill for 6–8 minutes until tender and cooked through.',
+                    '5. Prepare Rice: Fluff 1 cup warm steamed white rice into a serving bowl.',
+                    '6. Plate & Serve: Arrange $cleanDish over the rice and sip plain water alongside your meal.',
+                  ]);
+
     final newGuide = FoodSafetyGuide(
       id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
       dishTitle: combined,
@@ -1329,40 +1431,489 @@ class SafePlateState extends ChangeNotifier {
           'Calamansi-free soy glaze',
         ],
       ),
-      ingredients: hasTrigger
-          ? const [
-              '180g skinless chicken breast',
-              '2 cloves crushed garlic',
-              '1 cup steamed white rice',
-              '1 tbsp water for pan-steaming',
-              'Pinch of sea salt (no chili/citrus)',
-            ]
-          : [
-              '180g $cleanDish (lean cut)',
-              '2 cloves garlic',
-              '1 cup steamed white rice',
-              '1 glass plain drinking water',
-            ],
-      cookingSteps: hasTrigger
-          ? const [
-              '1. Prep & Trim: Remove any crispy skin, heavy breading, and visible fat from 180g chicken breast.',
-              '2. Mild Seasoning: Rub with 2 cloves crushed garlic and a pinch of sea salt—skip chili, vinegar, and calamansi.',
-              '3. Heat & Add Water: Warm a covered skillet over medium-low heat with 1 tbsp water instead of frying oil.',
-              '4. Steam-Cook: Cook for 4 minutes per side (8 minutes total) until the center is fully cooked and tender.',
-              '5. Rest & Slice: Let rest 2 minutes on a clean plate, then slice into strips.',
-              '6. Plate & Hydrate: Serve over 1 cup warm steamed white rice with a glass of plain drinking water.',
-            ]
-          : [
-              '1. Prep Ingredients: Trim any excess fat from 180g $cleanDish and crush 2 cloves of garlic.',
-              '2. Season Gently: Season lightly with garlic and a pinch of sea salt without acidic dips or spice.',
-              '3. Gentle Heat: Warm a steamer or non-stick pan over medium-low heat with a splash of water.',
-              '4. Cook Through: Steam, boil, or lightly grill for 6–8 minutes until tender and cooked through.',
-              '5. Prepare Rice: Fluff 1 cup warm steamed white rice into a serving bowl.',
-              '6. Plate & Serve: Arrange $cleanDish over the rice and sip plain water alongside your meal.',
-            ],
+      ingredients: dishIngredients,
+      cookingSteps: dishSteps,
     );
 
     return newGuide;
+  }
+
+  FoodSafetyGuide? _tryAnalyzeQuickItem({
+    required String combinedTitle,
+    required String lower,
+  }) {
+    final active = activeConditions;
+    final hasGerd = active.any((c) => c.startsWith('Acidic'));
+    final hasUti = active.contains('UTI');
+    final hasHbp = active.contains('High Blood Pressure');
+    final hasKidney = active.contains('Kidney Stones');
+    final condLabels = active
+        .map((c) => c.startsWith('Acidic') ? 'Acidic' : c)
+        .toList();
+
+    SafetyVerdict strictest(SafetyVerdict a, SafetyVerdict b) {
+      if (a == SafetyVerdict.avoid || b == SafetyVerdict.avoid) {
+        return SafetyVerdict.avoid;
+      }
+      if (a == SafetyVerdict.moderation || b == SafetyVerdict.moderation) {
+        return SafetyVerdict.moderation;
+      }
+      return SafetyVerdict.safe;
+    }
+
+    // 1. Hilaw na Mangga / Green Mango (especially with bagoong or salt)
+    if (lower.contains('hilaw') ||
+        lower.contains('green mango') ||
+        (lower.contains('mangga') &&
+            (lower.contains('bagoong') || lower.contains('salt')))) {
+      var v = SafetyVerdict.moderation;
+      final donts = <FoodDontItem>[];
+      if (hasGerd) {
+        v = strictest(v, SafetyVerdict.avoid);
+        donts.add(const FoodDontItem(
+          text:
+              'Unripe green mango is very sour and acidic — triggers heartburn and stomach pain.',
+          conditionTag: 'High Acid • GERD',
+        ));
+      }
+      if (hasUti) {
+        v = strictest(v, SafetyVerdict.moderation);
+        donts.add(const FoodDontItem(
+          text: 'High tartness can irritate an inflamed urinary bladder.',
+          conditionTag: 'Bladder Irritant • UTI',
+        ));
+      }
+      if ((hasHbp || hasKidney) &&
+          (lower.contains('bagoong') || lower.contains('salt'))) {
+        v = strictest(v, SafetyVerdict.avoid);
+        donts.add(FoodDontItem(
+          text:
+              'Bagoong or rock salt dip packs extreme sodium that spikes blood pressure and kidney stone risk.',
+          conditionTag: hasHbp
+              ? 'High Sodium • High Blood Pressure'
+              : 'High Sodium • Kidney Stones',
+        ));
+      }
+      if (donts.isEmpty) {
+        donts.add(const FoodDontItem(
+          text: 'Skip bagoong and chili-salt dips to avoid acid and sodium spikes.',
+          conditionTag: 'High Acid • General',
+        ));
+      }
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: v,
+        caloriesKcal: 110,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: 'Switch to 2–3 slices of ripe sweet mango after meals',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Choose sweet ripe mango instead',
+            detail: 'and eat only after a full meal—never on an empty stomach.',
+          ),
+          FoodTipItem(
+            boldLead: 'Skip bagoong & chili salt',
+            detail: 'to keep sodium and stomach irritation low.',
+          ),
+        ],
+        donts: donts,
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • STOMACH SAFE',
+          title: 'Ripe Lakatan Banana or Sweet Papaya (~105 kcal)',
+          description:
+              'Naturally low-acid local fruit available across $shortLocation, gentle on GERD, UTI, and blood pressure.',
+          ingredients: const ['Ripe Lakatan banana', 'Plain water'],
+        ),
+        ingredients: const ['Ripe banana or sweet mango', 'Plain water'],
+        cookingSteps: const [
+          '1. Wash & Peel: Rinse fruit thoroughly and peel cleanly.',
+          '2. Serve Plain: Enjoy in small slices after a meal without bagoong or salt.',
+        ],
+      );
+    }
+
+    // 2. Ripe Mangga
+    if (lower.contains('mangga') || lower.contains('mango')) {
+      final v = hasGerd ? SafetyVerdict.moderation : SafetyVerdict.safe;
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: v,
+        caloriesKcal: 120,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: '2–3 small ripe slices after a meal',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Pick fully ripe, sweet mango',
+            detail: 'and eat a small portion after lunch rather than on an empty stomach.',
+          ),
+        ],
+        donts: [
+          if (hasGerd)
+            const FoodDontItem(
+              text:
+                  'Avoid sour or half-ripe mango — tartness can trigger acid reflux.',
+              conditionTag: 'Mild Acid • GERD',
+            )
+          else
+            const FoodDontItem(
+              text: 'Skip condensed milk or sugary syrups on top.',
+              conditionTag: 'Sugar Caution • General',
+            ),
+        ],
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • LOW ACID',
+          title: 'Ripe Papaya Slices (~90 kcal)',
+          description:
+              'Even gentler on stomach acid and easy to find locally in $shortLocation.',
+          ingredients: const ['Ripe papaya', 'Plain water'],
+        ),
+        ingredients: const ['Ripe sweet mango (2–3 slices)'],
+        cookingSteps: const [
+          '1. Wash & Slice: Peel ripe mango and slice into 2–3 small pieces.',
+          '2. Serve After Meals: Eat slowly after a meal with plain water.',
+        ],
+      );
+    }
+
+    // 3. Saging / Saging na Saba / Banana
+    if (lower.contains('saging') || lower.contains('banana')) {
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: SafetyVerdict.safe,
+        caloriesKcal: 105,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: '1 medium ripe Lakatan or 1 boiled saba',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Great natural acid buffer',
+            detail: '— ripe bananas coat the stomach and supply heart-healthy potassium.',
+          ),
+          FoodTipItem(
+            boldLead: 'If eating saging na saba, boil or steam it',
+            detail: 'instead of deep-frying as banana cue or turon.',
+          ),
+        ],
+        donts: const [
+          FoodDontItem(
+            text:
+                'Skip deep-fried banana cue, maruya, or heavy caramelized sugar oil.',
+            conditionTag: 'High Fat • GERD',
+          ),
+        ],
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • ALREADY OPTIMAL',
+          title: 'Boiled Saging na Saba or Ripe Lakatan (~105 kcal)',
+          description:
+              'Safe across Acidic / GERD, UTI, Kidney Stones, and High Blood Pressure.',
+          ingredients: const ['1 ripe Lakatan or boiled saba', 'Plain water'],
+        ),
+        ingredients: const ['1 medium ripe banana or boiled saba'],
+        cookingSteps: const [
+          '1. Boil or Peel: Peel a ripe Lakatan banana, or boil saba in plain water for 10–12 minutes.',
+          '2. Serve Plain: Enjoy warm or fresh without fried oil or brown sugar.',
+        ],
+      );
+    }
+
+    // 4. Pinya / Pineapple or Dalandan / Calamansi
+    if (lower.contains('pinya') ||
+        lower.contains('pineapple') ||
+        lower.contains('dalandan') ||
+        lower.contains('calamansi')) {
+      var v = SafetyVerdict.moderation;
+      final donts = <FoodDontItem>[];
+      if (hasGerd) {
+        v = strictest(v, SafetyVerdict.avoid);
+        donts.add(const FoodDontItem(
+          text:
+              'High citric acid in pinya/dalandan strongly triggers acid reflux and heartburn.',
+          conditionTag: 'High Acid • GERD',
+        ));
+      }
+      if (hasUti) {
+        v = strictest(v, SafetyVerdict.moderation);
+        donts.add(const FoodDontItem(
+          text:
+              'Citrus acidity can sting and irritate an active urinary tract infection.',
+          conditionTag: 'Bladder Irritant • UTI',
+        ));
+      }
+      if (donts.isEmpty) {
+        donts.add(const FoodDontItem(
+          text: 'Limit portion size and avoid bottled juices with added sugar.',
+          conditionTag: 'High Acid • General',
+        ));
+      }
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: v,
+        caloriesKcal: 85,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: 'Swap for papaya or pakwan; if eaten, max 1–2 tiny bites after meals',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Swap for non-citrus fruit',
+            detail: 'like papaya, pakwan, or ripe banana to prevent acid flare-ups.',
+          ),
+        ],
+        donts: donts,
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • ZERO CITRUS',
+          title: 'Sweet Papaya or Pakwan Slices (~80 kcal)',
+          description:
+              'Hydrating, soothing local fruit available in $shortLocation with zero citrus sting.',
+          ingredients: const ['Papaya or pakwan', 'Plain water'],
+        ),
+        ingredients: const ['Fresh papaya or pakwan slices'],
+        cookingSteps: const [
+          '1. Wash & Slice: Peel and slice sweet papaya or pakwan.',
+          '2. Serve Chilled: Enjoy with plain water instead of citrus juice.',
+        ],
+      );
+    }
+
+    // 5. Pakwan / Watermelon, Papaya, or Buko
+    if (lower.contains('pakwan') ||
+        lower.contains('watermelon') ||
+        lower.contains('papaya') ||
+        lower.contains('buko') ||
+        lower.contains('coconut')) {
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: SafetyVerdict.safe,
+        caloriesKcal: 75,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: '1 glass fresh buko water or 1–2 chilled slices',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Excellent natural hydration',
+            detail: '— flushes the urinary tract and stays gentle on stomach acid and blood pressure.',
+          ),
+        ],
+        donts: const [
+          FoodDontItem(
+            text:
+                'Skip condensed milk, syrup, or added salt on buko or pakwan.',
+            conditionTag: 'Added Sugar & Sodium • General',
+          ),
+        ],
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • ALREADY OPTIMAL',
+          title: 'Fresh Buko Water or Chilled Pakwan (~75 kcal)',
+          description:
+              'Ideal local hydration & snack choice in $shortLocation for all active conditions.',
+          ingredients: const ['Fresh buko / pakwan / papaya'],
+        ),
+        ingredients: const ['Fresh buko water, pakwan, or ripe papaya'],
+        cookingSteps: const [
+          '1. Chill & Serve: Serve fresh buko water or chilled fruit slices plain without syrup.',
+        ],
+      );
+    }
+
+    // 6. Chicharon
+    if (lower.contains('chicharon')) {
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: SafetyVerdict.avoid,
+        caloriesKcal: 480,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: 'Avoid; swap for unsalted plain crackers or boiled egg',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Swap for baked crackers or boiled egg',
+            detail: 'for a satisfying crunch without deep-fried pork fat and salt.',
+          ),
+        ],
+        donts: [
+          if (hasHbp || hasKidney)
+            FoodDontItem(
+              text:
+                  'Packed with sodium and saturated fat — spikes blood pressure and kidney stone risk.',
+              conditionTag: hasHbp
+                  ? 'High Sodium • High Blood Pressure'
+                  : 'High Sodium • Kidney Stones',
+            ),
+          if (hasGerd)
+            const FoodDontItem(
+              text:
+                  'Deep-fried pork skin + spiced vinegar dip severely triggers GERD reflux.',
+              conditionTag: 'High Fat • GERD',
+            ),
+          if (!hasHbp && !hasKidney && !hasGerd)
+            const FoodDontItem(
+              text: 'Very high in saturated fat, sodium, and vinegar dip.',
+              conditionTag: 'High Sodium & Fat • General',
+            ),
+        ],
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • SAVES ~340 KCAL',
+          title: 'Unsalted Plain Crackers & Fresh Buko (~140 kcal)',
+          description:
+              'Crunchy, oil-free snack that buffers stomach acid and protects blood pressure.',
+          ingredients: const ['Plain crackers', 'Fresh buko water'],
+        ),
+        ingredients: const ['Plain unsalted crackers', 'Fresh buko water'],
+        cookingSteps: const [
+          '1. Serve Plain: Pair 3–4 plain crackers with a chilled glass of fresh buko water.',
+        ],
+      );
+    }
+
+    // 7. Kape / Coffee
+    if (lower.contains('kape') || lower.contains('coffee')) {
+      var v = SafetyVerdict.moderation;
+      final donts = <FoodDontItem>[];
+      if (hasGerd) {
+        v = strictest(v, SafetyVerdict.avoid);
+        donts.add(const FoodDontItem(
+          text:
+              'Caffeine and coffee acids relax the esophageal valve and trigger acid reflux.',
+          conditionTag: 'High Acid • GERD',
+        ));
+      }
+      if (hasUti) {
+        v = strictest(v, SafetyVerdict.avoid);
+        donts.add(const FoodDontItem(
+          text:
+              'Caffeine acts as a diuretic and directly irritates the urinary bladder.',
+          conditionTag: 'Bladder Irritant • UTI',
+        ));
+      }
+      if (hasHbp) {
+        v = strictest(v, SafetyVerdict.moderation);
+        donts.add(const FoodDontItem(
+          text:
+              'Caffeine can cause short-term blood pressure spikes—avoid 3-in-1 sugary mixes.',
+          conditionTag: 'Caffeine • High Blood Pressure',
+        ));
+      }
+      if (donts.isEmpty) {
+        donts.add(const FoodDontItem(
+          text: 'Avoid drinking coffee on an empty stomach or late in the day.',
+          conditionTag: 'Caffeine • General',
+        ));
+      }
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: v,
+        caloriesKcal: 120,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: 'Switch to warm plain water, roasted rice tea, or fresh buko water',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Drink warm plain water or fresh buko water instead',
+            detail: 'to stay alert and hydrated without bladder or acid irritation.',
+          ),
+        ],
+        donts: donts,
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • CAFFEINE-FREE',
+          title: 'Fresh Buko Water or Warm Ginger Tea (~45 kcal)',
+          description:
+              'Soothing, caffeine-free local drink available in $shortLocation.',
+          ingredients: const ['Fresh buko water or warm water + ginger'],
+        ),
+        ingredients: const ['1 glass fresh buko water or warm ginger infusion'],
+        cookingSteps: const [
+          '1. Steep & Sip: Steep 2 thin ginger slices in warm water for 3 minutes, or pour chilled buko water.',
+        ],
+      );
+    }
+
+    // 8. Pandesal, Biscuits, Crackers, Kakanin
+    if (lower.contains('pandesal') ||
+        lower.contains('biscuit') ||
+        lower.contains('cracker') ||
+        lower.contains('skyflakes') ||
+        lower.contains('kakanin') ||
+        lower.contains('bibingka') ||
+        lower.contains('suman') ||
+        lower.contains('puto') ||
+        lower.contains('kutsinta')) {
+      final isRichKakanin =
+          lower.contains('bibingka') || lower.contains('latik');
+      return FoodSafetyGuide(
+        id: 'guide-${DateTime.now().millisecondsSinceEpoch}',
+        dishTitle: combinedTitle,
+        verdict: (isRichKakanin && hasGerd)
+            ? SafetyVerdict.moderation
+            : SafetyVerdict.safe,
+        caloriesKcal: 180,
+        portionLabel: _selectedPortion.shortLabel,
+        conditions: condLabels.isEmpty ? ['General'] : condLabels,
+        dateLabel: 'Today',
+        isQuickItem: true,
+        safePortionTip: '1–2 pieces plain pandesal or 1 small slice kakanin with water',
+        dos: const [
+          FoodTipItem(
+            boldLead: 'Pair with plain water instead of coffee',
+            detail: 'so bread or crackers buffer stomach acid smoothly.',
+          ),
+        ],
+        donts: [
+          if (hasGerd && isRichKakanin)
+            const FoodDontItem(
+              text:
+                  'Rich coconut milk (gata/latik) and butter toppings can slow digestion.',
+              conditionTag: 'High Fat • GERD',
+            )
+          else if (hasHbp)
+            const FoodDontItem(
+              text:
+                  'Skip salty cheese spreads, liver spread, or salted butter on pandesal.',
+              conditionTag: 'High Sodium • High Blood Pressure',
+            )
+          else
+            const FoodDontItem(
+              text:
+                  'Avoid pairing with coffee, chocolate spread, or spicy fillings.',
+              conditionTag: 'Trigger Pairing • General',
+            ),
+        ],
+        smartSwap: LocalSmartSwap(
+          savingsLabel: 'LOCAL SMART SWAP • GENTLE SNACK',
+          title: 'Plain Pandesal or Skyflakes with Buko Water (~160 kcal)',
+          description:
+              'Light, comforting merienda staple in $shortLocation.',
+          ingredients: const ['Plain pandesal or crackers', 'Plain water'],
+        ),
+        ingredients: const ['1–2 pcs plain pandesal or crackers', 'Plain water'],
+        cookingSteps: const [
+          '1. Serve Plain: Enjoy warm pandesal or crackers plain alongside a glass of water.',
+        ],
+      );
+    }
+
+    return null;
   }
 
   /// Uses the real Gemini API with Structured Outputs when online and an API
