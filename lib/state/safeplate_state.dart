@@ -1442,6 +1442,36 @@ class SafePlateState extends ChangeNotifier {
     required String combinedTitle,
     required String lower,
   }) {
+    // Cooked meals (even when paired with a drink like coffee or buko) should
+    // use the full meal layout with Ingredients & How to Cook It.
+    const cookedMealMarkers = [
+      'chicken',
+      'pork',
+      'beef',
+      'fish',
+      'bangus',
+      'tilapia',
+      'rice',
+      'soup',
+      'fried',
+      'grilled',
+      'steamed',
+      'boiled',
+      'poached',
+      'adobo',
+      'sinigang',
+      'tinola',
+      'nilaga',
+      'lugaw',
+      'arroz caldo',
+      'pancit',
+      'sisig',
+      'lechon',
+    ];
+    if (cookedMealMarkers.any(lower.contains)) {
+      return null;
+    }
+
     final active = activeConditions;
     final hasGerd = active.any((c) => c.startsWith('Acidic'));
     final hasUti = active.contains('UTI');
